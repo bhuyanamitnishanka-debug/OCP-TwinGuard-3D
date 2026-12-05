@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: '/OCP-TwinGuard-3D/',
     plugins: [
       react(),
       tailwindcss(),
