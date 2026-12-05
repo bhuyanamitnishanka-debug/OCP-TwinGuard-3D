@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OCP-TwinGuard 3D | Multi-Agent Thermal Validation Lab</title>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root { color-scheme: dark; --bg:#071a33; --line:#2b6cb0; --ink:#cfe6ff; --dim:#7fa6d4; --acc:#ffb547; box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+
+  html,body { height:100%; margin:0; }
+  * { box-sizing:border-box; }
+  .absolute{position:absolute}.left-0{left:0}.right-0{right:0}.top-0{top:0}.bottom-0{bottom:0}
+  .z-20{z-index:20}.flex{display:flex}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}
+  .items-baseline{align-items:baseline}.justify-between{justify-content:space-between}.gap-2{gap:8px}
+  .gap-3{gap:12px}.gap-x-5{column-gap:20px}.gap-y-1{row-gap:4px}.px-4{padding-left:16px;padding-right:16px}
+  .py-3{padding-top:12px;padding-bottom:12px}.pb-4{padding-bottom:16px}.mt-1{margin-top:4px}
+  .mt-3{margin-top:12px}.mb-2{margin-bottom:8px}.mx-auto{margin-left:auto;margin-right:auto}
+  .max-w-2xl{max-width:672px}.text-2xl{font-size:24px}.text-lg{font-size:18px}
+  .text-sm{font-size:13px}.font-semibold{font-weight:650}.leading-none{line-height:1}
+  .text-white{color:#fff}.ml-auto{margin-left:auto}.hidden{display:none}
+  @media(min-width:640px){.sm\\:inline{display:inline}}
+
+  body { background-color:var(--bg); color:var(--ink); font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif; overflow:hidden;
+    background-image:
+      linear-gradient(rgba(60,130,220,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(60,130,220,.18) 1px,transparent 1px),
+      linear-gradient(rgba(60,130,220,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(60,130,220,.07) 1px,transparent 1px);
+    background-size:100px 100px,100px 100px,20px 20px,20px 20px; }
+  body::before { content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); background:var(--bg); z-index:10; }
+  #stage { position:absolute; inset:0; }
+  #stage canvas { display:block; width:100%; height:100%; touch-action:none; }
+  #lines { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  #lines path { fill:none; stroke:var(--acc); stroke-width:1; opacity:.85; }
+  #lines circle { fill:var(--bg); stroke:var(--acc); stroke-width:1.5; }
+  .lab { position:absolute; left:0; top:0; border-left:2px solid var(--acc); padding:2px 8px; background:rgba(7,26,51,.72); pointer-events:none; line-height:1.1; will-change:transform; }
+  .lab b { display:block; font-size:15px; font-weight:600; letter-spacing:.02em; color:#fff; }
+  .lab span { display:block; font-size:12px; color:var(--dim); margin-top:2px; }
+  .tab { border:1px solid var(--line); padding:7px 16px; font-size:16px; letter-spacing:.03em; color:var(--dim); background:rgba(7,26,51,.7); cursor:pointer; transition:background .15s,color .15s; }
+  .tab:hover { color:#fff; }
+  .tab[aria-pressed="true"] { background:var(--acc); border-color:var(--acc); color:#1a1000; font-weight:600; }
+  .tab:focus-visible, input:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:4px; background:var(--line); border-radius:2px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; background:var(--acc); border:2px solid #fff; border-radius:50%; cursor:pointer; }
+  input[type=range]::-moz-range-thumb { width:16px; height:16px; background:var(--acc); border:2px solid #fff; border-radius:50%; cursor:pointer; }
+
+  .panel { background:rgba(7,26,51,.88); border:1px solid rgba(76,145,215,.42); backdrop-filter:blur(14px); }
+  header { background:linear-gradient(180deg,rgba(4,16,34,.94),rgba(4,16,34,.25)); }
+  .brand-kicker{font:700 10px/1.2 ui-monospace,monospace;letter-spacing:.22em;color:#62c8ff;margin-bottom:7px}
+  .lab-title{font:700 12px/1.2 ui-monospace,monospace;letter-spacing:.12em;color:#7fa6d4}
+  #topTelemetry{position:absolute;z-index:19;left:50%;top:76px;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:7px 12px;border:1px solid #28547d;background:rgba(4,18,39,.76);color:#9bc8ed;font:9px ui-monospace,monospace;letter-spacing:.13em;white-space:nowrap}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:#5ff0b0;box-shadow:0 0 10px #5ff0b0}
+  .telemetry-divider{height:12px;width:1px;background:#315c82}
+  #labSidebar{position:absolute;z-index:18;right:16px;top:104px;bottom:168px;width:310px;overflow:auto;padding:12px;border:1px solid rgba(76,145,215,.42);background:rgba(4,18,39,.88);backdrop-filter:blur(16px);box-shadow:0 18px 60px #020a16aa}
+  .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .metric{border:1px solid #244b75;background:linear-gradient(145deg,#0d2b4d,#071b34);padding:10px;border-radius:5px;box-shadow:inset 0 1px #ffffff08}
+  .metric small{display:block;color:#82a9d1;font:10px ui-monospace,monospace;letter-spacing:.1em}
+  .metric strong{display:block;color:#fff;font:700 19px ui-monospace,monospace;margin-top:5px}
+  .control{display:block;margin:12px 0;color:#9fc2e8;font:11px ui-monospace,monospace}
+  .control input,.control select{display:block;width:100%;margin-top:7px}
+  .control select{background:#0b294b;color:#e4f3ff;border:1px solid #386b9c;padding:8px;border-radius:4px}
+  .control output{float:right;color:#fff}
+  .agent{border:1px solid #315b80;background:linear-gradient(145deg,rgba(12,42,73,.94),rgba(6,24,45,.94));padding:11px;margin-top:9px;border-radius:5px;box-shadow:0 5px 18px #020b1833}
+  .agent-head{display:flex;justify-content:space-between;gap:8px;font:700 11px ui-monospace,monospace;color:#d9edff}
+  .status{font:800 9px ui-monospace,monospace;letter-spacing:.1em;padding:4px 6px;border-radius:3px}
+  .pass{color:#75f0b0;background:#0c3d32}.warn{color:#ffd17c;background:#4b3510}.fail{color:#ff9696;background:#511c27}
+  .agent p{font:11px/1.45 system-ui,sans-serif;color:#9ab8d8;margin:8px 0 0}
+  .agent cite{color:#6e9bc6;font-style:normal;font-size:10px}
+  .action{background:#123d66;border:1px solid #3d82b8;color:#e7f5ff;padding:8px 10px;border-radius:4px;font:700 10px ui-monospace,monospace;cursor:pointer}
+  .action:hover{background:#1b5688}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #8bdcff;outline-offset:3px}
+  @media(prefers-reduced-motion:reduce){.critical-glow{animation:none!important}*{scroll-behavior:auto!important}}
+  #alertBanner{display:none;position:absolute;z-index:30;left:50%;top:88px;transform:translateX(-50%);background:#651c25;color:#fff;border:1px solid #ff6969;padding:9px 14px;font:800 11px ui-monospace,monospace;box-shadow:0 0 24px #ff303055}
+  .critical-glow{animation:dangerPulse .8s infinite alternate}
+  @keyframes dangerPulse{from{filter:drop-shadow(0 0 3px #ff2929)}to{filter:drop-shadow(0 0 18px #ff1616) brightness(1.45)}}
+  #reportBtn{margin-top:10px;width:100%;padding:11px;background:linear-gradient(100deg,#15558a,#147a91);border-color:#55b7d6;letter-spacing:.06em}
+  .section-label{display:flex;align-items:center;gap:8px;margin:13px 0 5px;color:#62c8ff;font:700 9px ui-monospace,monospace;letter-spacing:.18em}
+  .section-label:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#2e6593,transparent)}
+  .control input[type=range]{margin-top:9px}
+  #labSidebar::-webkit-scrollbar{width:5px}#labSidebar::-webkit-scrollbar-thumb{background:#28547d;border-radius:8px}
+  #labSidebar::-webkit-scrollbar-track{background:#06172b}
+  @media(max-width:900px){#labSidebar{width:270px;right:8px;top:100px;bottom:154px}.lab{display:none}}
+  @media(max-width:620px){#topTelemetry{top:100px;font-size:8px;gap:6px}#labSidebar{left:8px;right:8px;top:auto;bottom:118px;width:auto;max-height:38vh}.metric{padding:6px}.metric strong{font-size:15px}header{padding-right:8px}header h1{font-size:18px}.tab{padding:6px 9px;font-size:12px}footer .panel{max-width:100%;margin-left:0!important;margin-right:0!important}}
+
+  @media (max-width:720px){ .lab b{font-size:13px} .lab span{display:none} }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="topTelemetry" aria-label="System status">
+  <span class="live-dot"></span><span>LIVE MODEL</span>
+  <span class="telemetry-divider"></span><span id="systemName">1U BLDC FAN</span>
+  <span class="telemetry-divider"></span><span id="clockReadout">CLIENT-SIDE</span>
+</div>
+<svg id="lines"></svg>
+<div id="labels"></div>
+
+<header class="absolute left-0 right-0 top-0 z-20 flex flex-wrap items-center justify-between gap-3 px-4 py-3" style="padding-top:calc(env(safe-area-inset-top,0px) + 12px)">
+  <div>
+    <div class="brand-kicker">THERMAL SYSTEMS · DIGITAL ENGINEERING</div>
+    <h1 class="text-2xl font-semibold leading-none text-white">OCP-TwinGuard 3D</h1>
+    <div class="lab-title">MULTI-AGENT HARDWARE &amp; THERMAL VALIDATION LAB</div>
+    <p id="sub" class="mt-1 text-sm" style="color:var(--dim)"></p>
+  </div>
+  <nav class="flex flex-wrap gap-2" aria-label="Hardware system">
+    <button class="tab" data-sys="fan">1U BLDC fan</button>
+    <button class="tab" data-sys="plate">Liquid cold plate</button>
+    <button class="tab" data-sys="fly">Flywheel rotor</button>
+  </nav>
+</header>
+
+
+<div id="alertBanner" role="alert">CRITICAL FAILURE · ROTOR / THERMAL LIMIT EXCEEDED</div>
+<aside id="labSidebar" aria-label="Engineering validation controls">
+  <div class="flex items-center justify-between">
+    <div class="lab-title">LIVE ENGINEERING TELEMETRY</div>
+    <span id="overallStatus" class="status pass">NOMINAL</span>
+  </div>
+  <div class="metric-grid">
+    <div class="metric"><small>AIRFLOW · CFM</small><strong id="cfmVal">—</strong></div>
+    <div class="metric"><small>STATIC · mmH₂O</small><strong id="pressureVal">—</strong></div>
+    <div class="metric"><small>HOOP STRESS · MPa</small><strong id="stressVal">—</strong></div>
+    <div class="metric"><small>JUNCTION · °C</small><strong id="tempVal">—</strong></div>
+  </div>
+  <label class="control">IMPELLER MATERIAL
+    <select id="material">
+      <option value="pbt">PBT-GF30 · UL 94 V-0</option>
+      <option value="lcp">LCP · HIGH-TEMP POLYMER</option>
+      <option value="alu">DIE-CAST ALUMINUM ALLOY</option>
+      <option value="abs">STANDARD ABS · CONSUMER GRADE</option>
+    </select>
+  </label>
+  <label class="control">FAN SPEED <output id="rpmOut">8,000 RPM</output>
+    <input id="rpm" type="range" min="1000" max="20000" step="250" value="8000">
+  </label>
+  <label class="control">COMPUTE HEAT LOAD <output id="heatOut">800 W</output>
+    <input id="heat" type="range" min="100" max="2500" step="50" value="800">
+  </label>
+  <label class="control">AMBIENT INLET <output id="ambientOut">24 °C</output>
+    <input id="ambient" type="range" min="10" max="40" step="1" value="24">
+  </label>
+  <label class="control">THERMAL RESISTANCE <output id="rthOut">0.025 °C/W</output>
+    <input id="rth" type="range" min="0.005" max="0.08" step="0.001" value="0.025">
+  </label>
+  <div class="section-label">AUTOMATED VALIDATION AGENTS</div>
+  <section class="agent"><div class="agent-head"><span>01 · EXPLODED BOM &amp; GEOMETRY</span><span id="a1s" class="status pass">PASS</span></div><p id="a1d">Component inventory and material audit.</p><cite>Reference: OCP hardware design guidance · material datasheets</cite></section>
+  <section class="agent"><div class="agent-head"><span>02 · ASSEMBLY &amp; CLEARANCE</span><span id="a2s" class="status pass">PASS</span></div><p id="a2d">Rotor/stator gap, bearing alignment and fastener sequence checks.</p><cite>Reference: ISO 1940-1 · assembly drawing requirements</cite></section>
+  <section class="agent"><div class="agent-head"><span>03 · STRESS &amp; THERMAL</span><span id="a3s" class="status pass">PASS</span></div><p id="a3d">Centrifugal stress and inlet/junction temperature screening.</p><cite>Reference: ASHRAE TC 9.9 · ISO 1940-1 · UL 94</cite></section>
+  <button id="reportBtn" class="action">↓ EXPORT ENGINEERING VALIDATION REPORT</button>
+  <p style="font:9px/1.4 system-ui;color:#648bb4;margin:9px 2px">Engineering screening model only. Not a certified OCP, ASHRAE, UL or ISO compliance test. Validate material allowables, geometry, torque and thermal limits against controlled specifications.</p>
+</aside>
+\n<footer class="absolute bottom-0 left-0 right-0 z-20 px-4 pb-4" style="padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)">
+  <div class="panel mx-auto max-w-2xl px-4 py-3" style="margin-left:16px;margin-right:auto;max-width:min(620px,calc(100% - 340px))">
+    <div class="mb-2 flex items-baseline justify-between">
+      <label for="ex" class="text-lg font-semibold text-white">Exploded view</label>
+      <output id="exv" class="text-lg" style="color:var(--acc)">0%</output>
+    </div>
+    <input id="ex" type="range" min="0" max="100" value="0" step="1">
+    <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm" style="color:var(--dim)">
+      <label class="flex items-center gap-2"><input id="spin" type="checkbox" checked> Spin rotating parts</label>
+      <label class="flex items-center gap-2"><input id="auto" type="checkbox"> Auto-orbit</label>
+      <label class="flex items-center gap-2"><input id="lbl" type="checkbox" checked> Callouts</label>
+      <span class="ml-auto hidden sm:inline">Drag to orbit · scroll to zoom · screening model</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+function updateLocalClock(){ const el=$('clockReadout'); if(el) el.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+setInterval(updateLocalClock,1000); updateLocalClock();
+const stage = $('stage');
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.minDistance = 5; controls.maxDistance = 40;
+
+// studio environment for metallic reflections
+(function () {
+  const e = new THREE.Scene();
+  e.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ color:0x2a3d58, side:THREE.BackSide })));
+  [[0,30,0,30,1,30,7],[40,10,0,1,20,30,4],[-40,5,10,1,15,25,3],[0,0,40,30,15,1,2.5],[0,-30,0,40,1,40,1.2]].forEach(a => {
+    const m = new THREE.MeshBasicMaterial(); m.color.setScalar(a[6]);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(a[3], a[4], a[5]), m); b.position.set(a[0], a[1], a[2]); e.add(b);
+  });
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(e).texture;
+})();
+scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(6, 10, 7); scene.add(sun);
+
+const grid = new THREE.GridHelper(40, 40, 0x4aa3ff, 0x2b6cb0);
+grid.position.y = -4.2; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
+
+/* ---------- materials ---------- */
+const std = (c, m, r, x) => new THREE.MeshStandardMaterial(Object.assign({ color:c, metalness:m, roughness:r }, x || {}));
+const MAT = {
+  alu:   std(0xb9bec6, 1, 0.38),
+  pbt:   std(0x16181b, 0.05, 0.55),
+  cu:    std(0xb8683a, 1, 0.28),
+  ss:    std(0xdadde0, 1, 0.18),
+  nd:    std(0x8c9096, 1, 0.26),
+  steel: std(0x6f7780, 1, 0.42),
+  dark:  std(0x2a2f36, 0.9, 0.5),
+  brass: std(0xc9a22a, 1, 0.3),
+  epdm:  std(0x060606, 0, 0.95),
+  acr:   new THREE.MeshPhysicalMaterial({ color:0x9fd8ff, metalness:0, roughness:0.05, transparent:true, opacity:0.3, depthWrite:false, side:THREE.DoubleSide })
+};
+
+/* ---------- geometry helpers ---------- */
+function sweepY(shape, h) {          // extrude shape along +Y, centred
+  const g = new THREE.ExtrudeGeometry(shape, { depth:h, bevelEnabled:false, curveSegments:64 });
+  g.rotateX(-Math.PI / 2); g.translate(0, -h / 2, 0); return g;
+}
+function ringGeo(ro, ri, h) {
+  const s = new THREE.Shape(); s.absarc(0, 0, ro, 0, Math.PI * 2);
+  const p = new THREE.Path(); p.absarc(0, 0, ri, 0, Math.PI * 2, true); s.holes.push(p);
+  return sweepY(s, h);
+}
+function rectPath(P, w, d) { P.moveTo(-w/2,-d/2); P.lineTo(w/2,-d/2); P.lineTo(w/2,d/2); P.lineTo(-w/2,d/2); P.closePath(); return P; }
+function rectRing(w, d, iw, id, h) {
+  const s = rectPath(new THREE.Shape(), w, d); s.holes.push(rectPath(new THREE.Path(), iw, id)); return sweepY(s, h);
+}
+const cyl = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 48);
+function add(g, geo, mat, x, y, z, ry) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); if (ry) m.rotation.y = ry; g.add(m); return m;
+}
+function radial(g, n, r, fn) {       // place n items around the Y axis
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; fn(Math.cos(a) * r, Math.sin(a) * r, a, i); }
+}
+
+/* ---------- system builders ---------- */
+function part(sys, name, spec, y, dy, anchor, build, spin) {
+  const g = new THREE.Group(); build(g); g.position.y = y;
+  g.userData = { y, dy, name, spec, anchor, spin: !!spin }; sys.add(g); sys.userData.parts.push(g);
+}
+
+function buildFan() {
+  const S = new THREE.Group(); S.userData = { parts:[], mid:2.5, cam:[6.5,4.5,8.5], sub:'40 × 40 × 28 mm dual-rotor BLDC · airflow along the vertical axis' };
+  part(S, 'Die-cast aluminum frame', 'ADC12 · 3 struts · 4 mount holes', 0, 0, [2, 0, 0], g => {
+    const s = rectPath(new THREE.Shape(), 4, 4); const h = new THREE.Path(); h.absarc(0,0,1.7,0,Math.PI*2,true); s.holes.push(h);
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(c => { const p = new THREE.Path(); p.absarc(c[0]*1.82, c[1]*1.82, .12, 0, Math.PI*2, true); s.holes.push(p); });
+    add(g, sweepY(s, 1.2), MAT.alu);
+    add(g, cyl(.5, .5, .5), MAT.alu, 0, -.35, 0);
+    [90,210,330].forEach(d => { const a = d * Math.PI/180; add(g, new THREE.BoxGeometry(1.3, .5, .14), MAT.alu, Math.cos(a)*1.1, -.35, Math.sin(a)*1.1, -a); });
+  });
+  part(S, 'Copper stator windings', '9-slot core · enamelled Cu wire', 0.2, 1.1, [.85, 0, 0], g => {
+    add(g, ringGeo(.5, .22, .4), MAT.dark);
+    radial(g, 9, .68, (x, z) => add(g, cyl(.15, .15, .46, 24), MAT.cu, x, 0, z));
+  });
+  part(S, 'Stainless dual ball bearing (lower)', 'AISI 440C · 4 mm bore', 0.1, 2.0, [.2, 0, 0], g => {
+    add(g, ringGeo(.22, .1, .18), MAT.ss);
+    radial(g, 8, .16, (x, z) => add(g, new THREE.SphereGeometry(.045, 12, 12), MAT.ss, x, 0, z));
+  });
+  part(S, 'Neodymium magnet rotor + shaft', 'N42SH ring · 8 poles', 0.2, 3.0, [.95, 0, 0], g => {
+    add(g, ringGeo(.97, .9, .4), MAT.nd);
+    add(g, cyl(.1, .1, 1.2, 24), MAT.ss, 0, .2, 0);
+  }, true);
+  part(S, 'Stainless dual ball bearing (upper)', 'Shielded · grease packed', 0.34, 4.0, [.2, 0, 0], g => {
+    add(g, ringGeo(.22, .1, .18), MAT.ss);
+    radial(g, 8, .16, (x, z) => add(g, new THREE.SphereGeometry(.045, 12, 12), MAT.ss, x, 0, z));
+  });
+  part(S, 'PBT impeller · 30% glass fiber', '11 blades · hub cup 2.16 mm wall', 0.25, 5.0, [1.5, .25, 0], g => {
+    add(g, ringGeo(1.08, .97, .5), MAT.pbt);
+    add(g, cyl(1.08, 1.08, .08, 48), MAT.pbt, 0, .29, 0);
+    radial(g, 11, 1.37, (x, z, a) => {
+      const piv = new THREE.Group(); piv.position.set(x, .02, z); piv.rotation.y = -a;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(.6, .03, .36), MAT.pbt); b.rotation.x = .55; piv.add(b); g.add(piv);
+    });
+  }, true);
+  return S;
+}
+
+function buildPlate() {
+  const S = new THREE.Group(); S.userData = { parts:[], mid:1.6, cam:[8,5,9.5], sub:'Direct-to-chip cold plate · G1/4 inlet and outlet' };
+  part(S, 'Copper micro-channel base', 'C11000 · 22 skived fins · 0.06 mm', 0, 0, [2.5, 0, 0], g => {
+    add(g, new THREE.BoxGeometry(5, .35, 3.5), MAT.cu);
+    for (let i = 0; i < 22; i++) add(g, new THREE.BoxGeometry(3.6, .22, .06), MAT.cu, 0, .28, -1.2 + i * .1143);
+  });
+  part(S, 'Black EPDM O-ring gasket', '70 Shore A · 2 mm section', 0.44, 1.0, [2.5, 0, 0], g => {
+    add(g, rectRing(5, 3.5, 3.9, 2.7, .08), MAT.epdm);
+    add(g, rectRing(4.2, 3.0, 3.95, 2.75, .07), MAT.epdm, 0, .07, 0);
+  });
+  part(S, 'Clear acrylic top manifold', 'PMMA · visible flow chamber', 0.48, 2.0, [2.5, .5, 0], g => {
+    add(g, rectRing(5, 3.5, 3.9, 2.7, .7), MAT.acr, 0, .35, 0);
+    add(g, new THREE.BoxGeometry(5, .2, 3.5), MAT.acr, 0, .8, 0);
+  });
+  part(S, 'Brass G1/4 fittings', 'Hex nut · barb · inlet / outlet', 1.38, 3.3, [1.6, .5, 0], g => {
+    [-1.6, 1.6].forEach(x => {
+      add(g, cyl(.38, .38, .2, 6), MAT.brass, x, .1, 0);
+      add(g, cyl(.22, .22, .7, 32), MAT.brass, x, .5, 0);
+      add(g, cyl(.3, .3, .08, 32), MAT.brass, x, .8, 0);
+    });
+  });
+  return S;
+}
+
+function buildFly() {
+  const S = new THREE.Group(); S.userData = { parts:[], mid:0, cam:[8.5,5,10], sub:'Kinetic energy storage · magnetically coupled rotor on vertical shaft' };
+  part(S, 'Copper stator ring', '18 coils · steel back plate', -0.75, -1.8, [2.0, .1, 0], g => {
+    add(g, ringGeo(2.3, 1.1, .12), MAT.dark, 0, -.12, 0);
+    radial(g, 18, 1.7, (x, z) => add(g, cyl(.16, .16, .35, 20), MAT.cu, x, .1, z));
+  });
+  part(S, 'Magnetic coupler', '16 NdFeB segments · steel yoke', -0.3, -0.9, [2.2, 0, 0], g => {
+    add(g, ringGeo(2.2, 1.2, .1), MAT.steel, 0, -.075, 0);
+    radial(g, 16, 1.7, (x, z, a) => add(g, new THREE.BoxGeometry(.32, .14, .2), MAT.nd, x, .02, z, -a));
+  }, true);
+  part(S, 'Weighted steel flywheel disc', 'Forged 4140 · heavy rim', 0, 0, [3, 0, 0], g => {
+    const pts = [[.35,-.25],[.8,-.25],[.8,-.08],[2.3,-.08],[2.3,-.35],[3,-.35],[3,.35],[2.3,.35],[2.3,.08],[.8,.08],[.8,.25],[.35,.25],[.35,-.25]].map(p => new THREE.Vector2(p[0], p[1]));
+    const m = add(g, new THREE.LatheGeometry(pts, 96), std(0x7d848c, 1, .35, { side:THREE.DoubleSide }));
+  }, true);
+  part(S, 'Stainless shaft + retaining cap', 'Ø 0.6 shaft · locking flange', 0, 1.8, [0, .7, 0], g => {
+    add(g, cyl(.3, .3, 1.8, 32), MAT.ss, 0, .4, 0);
+    add(g, cyl(.5, .5, .12, 32), MAT.ss, 0, 1.0, 0);
+  }, true);
+  return S;
+}
+const BUILD = { fan:buildFan, plate:buildPlate, fly:buildFly };
+
+/* ---------- state / labels ---------- */
+let sys = null, current = 'fan', amount = 0, target = 0;
+const linesEl = $('lines'), labelsEl = $('labels');
+const NS = 'http://www.w3.org/2000/svg';
+
+function load(key) {
+  if (sys) scene.remove(sys);
+  labelsEl.innerHTML = ''; linesEl.innerHTML = '';
+  current = key; sys = BUILD[key](); scene.add(sys);
+  sys.userData.parts.forEach(g => {
+    const el = document.createElement('div'); el.className = 'lab';
+    el.innerHTML = '<b></b><span></span>'; el.firstChild.textContent = g.userData.name; el.lastChild.textContent = g.userData.spec;
+    labelsEl.appendChild(el);
+    const path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 3.5);
+    linesEl.appendChild(path); linesEl.appendChild(dot);
+    Object.assign(g.userData, { el, path, dot });
+  });
+  $('sub').textContent = sys.userData.sub;
+  $('systemName').textContent = ({fan:'1U BLDC FAN',plate:'LIQUID COLD PLATE',fly:'FLYWHEEL ROTOR'})[key];
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.sys === key));
+  const c = sys.userData.cam; camera.position.set(c[0], c[1] + target * sys.userData.mid, c[2]);
+  controls.target.set(0, target * sys.userData.mid, 0);
+}
+
+function placeLabels() {
+  const show = $('lbl').checked; labelsEl.style.display = linesEl.style.display = show ? '' : 'none';
+  if (!show) return;
+  const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 720, colX = w - (narrow ? 140 : 260);
+  const items = sys.userData.parts.map(p => {
+    const v = p.localToWorld(new THREE.Vector3(...p.userData.anchor)).project(camera);
+    return { p, x:(v.x + 1) / 2 * w, y:(1 - v.y) / 2 * h };
+  }).sort((a, b) => a.y - b.y);
+  const top = 110, bot = h - 190, gap = items.length > 1 ? (bot - top) / (items.length - 1) : 0;
+  items.forEach((it, i) => {
+    const ly = top + gap * i, u = it.p.userData;
+    u.el.style.width = (narrow ? 130 : 240) + 'px';
+    u.el.style.transform = `translate(${colX}px,${ly - 16}px)`;
+    u.path.setAttribute('d', `M${it.x},${it.y}L${colX - 22},${ly}L${colX},${ly}`);
+    u.dot.setAttribute('cx', it.x); u.dot.setAttribute('cy', it.y);
+  });
+}
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+
+/* ---------- UI ---------- */
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => load(b.dataset.sys)));
+$('ex').addEventListener('input', e => { target = e.target.value / 100; $('exv').textContent = e.target.value + '%'; });
+$('auto').addEventListener('change', e => controls.autoRotate = e.target.checked);
+controls.autoRotateSpeed = 1.2;
+
+
+/* ---------- client-side engineering screening model ---------- */
+const MATERIALS = {
+  pbt:{label:'PBT-GF30',density:1550,allowable:95,color:0x171a20},
+  lcp:{label:'LCP',density:1600,allowable:120,color:0x333b48},
+  alu:{label:'Die-cast aluminum',density:2700,allowable:150,color:0xb9bec6},
+  abs:{label:'Standard ABS',density:1040,allowable:35,color:0xe1a64b}
+};
+const BASE_RPM=8000, BASE_CFM=32, BASE_PRESSURE=18, ROTOR_RADIUS_M=.019;
+const fmt=(n,d=1)=>Number(n).toFixed(d);
+function setStatus(id,state){
+  const el=$(id); el.textContent=state;
+  el.className='status '+(state==='PASS'?'pass':state==='WARNING'?'warn':'fail');
+}
+function runValidation(){
+  const rpm=+$('rpm').value, heat=+$('heat').value, ambient=+$('ambient').value, rth=+$('rth').value;
+  const material=$('material').value, mat=MATERIALS[material];
+  const omega=rpm*2*Math.PI/60;
+  // Fan affinity-law screening: flow ~ RPM; pressure ~ RPM².
+  const cfm=BASE_CFM*rpm/BASE_RPM;
+  const pressure=BASE_PRESSURE*Math.pow(rpm/BASE_RPM,2);
+  // Thin-ring centrifugal stress estimate: sigma = rho * omega² * r².
+  const stress=mat.density*omega*omega*ROTOR_RADIUS_M*ROTOR_RADIUS_M/1e6;
+  const junction=ambient+heat*rth;
+  $('cfmVal').textContent=fmt(cfm,1);
+  $('pressureVal').textContent=fmt(pressure,1);
+  $('stressVal').textContent=fmt(stress,2);
+  $('tempVal').textContent=fmt(junction,1);
+  $('rpmOut').textContent=rpm.toLocaleString()+' RPM';
+  $('heatOut').textContent=heat+' W';
+  $('ambientOut').textContent=ambient+' °C';
+  $('rthOut').textContent=fmt(rth,3)+' °C/W';
+
+  let s1='PASS', s2='PASS', s3='PASS';
+  const parts=sys?.userData?.parts||[];
+  const inventory=parts.map(p=>p.userData.name);
+  $('a1d').textContent=inventory.length+' modeled subassemblies in current view. Selected impeller material: '+mat.label+' (density '+mat.density+' kg/m³). BOM mass is not certified; detailed CAD volumes and supplier datasheets are required for a true mass roll-up.';
+  if(!parts.length) s1='WARNING';
+  $('a2d').textContent='Nominal design targets: 0.50 mm rotor/stator radial gap; dual-bearing coaxiality and press-fit verification; cold-plate perimeter fasteners in a numbered cross-pattern sequence. Torque values and fit tolerances require the released drawing and supplier data.';
+  if(current==='fan' && material==='abs' && rpm>12000) s2='WARNING';
+  if(current==='fan' && rpm>18000) s2='WARNING';
+  // Conservative illustrative screening only: no grade-specific validated fatigue curve is embedded.
+  if(material==='abs' && rpm>12000) s3='CRITICAL FAILURE';
+  else if(stress>mat.allowable || junction>32) s3='CRITICAL FAILURE';
+  else if(junction>27 || ambient>27 || rpm>16000) s3='WARNING';
+  $('a3d').textContent='Calculated σhoop '+fmt(stress,2)+' MPa vs illustrative screening allowable '+mat.allowable+' MPa; junction estimate '+fmt(junction,1)+' °C. ABS above 12,000 RPM is deliberately hard-flagged per lab rule. Thermal inlet guidance uses 18–27 °C recommended range; A1/A2 allowable ranges differ by class and equipment.';
+  setStatus('a1s',s1); setStatus('a2s',s2); setStatus('a3s',s3);
+  const states=[s1,s2,s3];
+  const overall=states.includes('CRITICAL FAILURE')?'CRITICAL':states.includes('WARNING')?'WARNING':'NOMINAL';
+  $('overallStatus').textContent=overall;
+  $('overallStatus').className='status '+(overall==='NOMINAL'?'pass':overall==='WARNING'?'warn':'fail');
+  $('alertBanner').style.display=overall==='CRITICAL'?'block':'none';
+  // Highlight the relevant rotating assembly as a whole, preserving its original materials.
+  if(sys){
+    sys.userData.parts.forEach(partGroup=>{
+      const isRotor=/impeller|rotor|flywheel/i.test(partGroup.userData.name||'');
+      if(!isRotor) return;
+      partGroup.traverse(o=>{
+        if(!o.isMesh) return;
+        if(!o.userData.baseMaterial) o.userData.baseMaterial=o.material;
+        if(overall==='CRITICAL'){
+          o.material=MAT.fail;
+          o.userData.critical=true;
+        } else if(o.userData.critical){
+          o.material=o.userData.baseMaterial;
+          o.userData.critical=false;
+        }
+      });
+    });
+  }
+  return {rpm,heat,ambient,rth,material:mat.label,cfm,pressure,stress,junction,states,overall,inventory};
+}
+MAT.fail=std(0xff1717,.2,.24,{emissive:0x8f0000,emissiveIntensity:1.4});
+function applyMaterial(){
+  const key=$('material').value, mat=MATERIALS[key];
+  // Update the impeller mesh material in the fan assembly.
+  if(sys && current==='fan'){
+    const imp=sys.userData.parts.find(p=>/impeller/i.test(p.userData.name));
+    if(imp) imp.traverse(o=>{if(o.isMesh) o.material=key==='alu'?MAT.alu:key==='pbt'?MAT.pbt:std(mat.color,.08,.42);});
+  }
+  runValidation();
+}
+['rpm','heat','ambient','rth'].forEach(id=>$(id).addEventListener('input',runValidation));
+$('material').addEventListener('change',applyMaterial);
+$('reportBtn').addEventListener('click',()=>{
+  const d=runValidation();
+  const report=`<!doctype html><html><head><meta charset="utf-8"><title>OCP-TwinGuard Engineering Validation Report</title><style>body{font:14px/1.5 Arial,sans-serif;color:#172638;max-width:900px;margin:40px auto;padding:0 24px}h1{color:#123d66}table{border-collapse:collapse;width:100%;margin:18px 0}td,th{border:1px solid #b8c8d8;padding:9px;text-align:left}.tag{font-weight:bold}small{color:#52677d}.notice{background:#fff4d8;padding:12px;border-left:4px solid #d69a27}@media print{button{display:none}}</style></head><body><h1>OCP-TwinGuard 3D</h1><h2>Engineering Validation Report</h2><p>Generated: ${new Date().toLocaleString()}</p><p><b>System:</b> ${current.toUpperCase()} · <b>Overall verdict:</b> ${d.overall}</p><h3>Live telemetry</h3><table><tr><th>Parameter</th><th>Value</th></tr><tr><td>Fan speed</td><td>${d.rpm} RPM</td></tr><tr><td>Airflow estimate</td><td>${fmt(d.cfm,1)} CFM</td></tr><tr><td>Static pressure estimate</td><td>${fmt(d.pressure,1)} mmH₂O</td></tr><tr><td>Material</td><td>${d.material}</td></tr><tr><td>Hoop stress estimate</td><td>${fmt(d.stress,2)} MPa</td></tr><tr><td>Thermal junction estimate</td><td>${fmt(d.junction,1)} °C</td></tr><tr><td>Heat load / ambient / Rth</td><td>${d.heat} W / ${d.ambient} °C / ${d.rth} °C/W</td></tr></table><h3>Three-agent verdicts</h3><table><tr><th>Agent</th><th>Status</th><th>Scope</th></tr><tr><td>01 · Exploded BOM & geometry</td><td>${d.states[0]}</td><td>${d.inventory.join('; ')}</td></tr><tr><td>02 · Assembly & clearance</td><td>${d.states[1]}</td><td>0.50 mm rotor/stator target; bearing alignment; cross-pattern fastener sequence</td></tr><tr><td>03 · Stress & thermal</td><td>${d.states[2]}</td><td>Centrifugal hoop-stress and thermal screening</td></tr></table><h3>Reference framework</h3><p>OCP hardware design guidance; ASHRAE TC 9.9 thermal guidance and equipment classes; ISO 1940-1 balancing quality; UL 94 flammability classification.</p><div class="notice"><b>Important engineering limitation:</b> This is a conceptual client-side screening report, not a certification or proof of compliance. Fan affinity-law values are scaled from illustrative baselines. Hoop stress is a simplified thin-ring estimate. Thermal junction temperature uses a user-entered lumped thermal resistance. Validate with measured fan curves, detailed FEA, supplier material allowables, tolerance-stack analysis, torque specifications, and the applicable controlled standards before design release.</div><p><small>Report label: Engineering validation report export · This label does not imply endorsement or official approval by either organization.</small></p><button onclick="print()">Print / Save PDF</button></body></html>`;
+  const blob=new Blob([report],{type:'text/html'}), url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='OCP-TwinGuard-Engineering-Validation-Report.html'; a.click(); URL.revokeObjectURL(url);
+});
+
+/* ---------- loop ---------- */
+let last = performance.now(), prevMid = 0;
+function tick(now) {
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  amount += (target - amount) * Math.min(1, dt * 7);          // smooth ease
+  const spin = $('spin').checked;
+  sys.userData.parts.forEach(p => {
+    p.position.y = p.userData.y + p.userData.dy * amount;
+    if (spin && p.userData.spin) p.rotation.y += dt * 3;
+  });
+  const mid = amount * sys.userData.mid, d = mid - prevMid; prevMid = mid;
+  controls.target.y += d; camera.position.y += d;
+  controls.update(); sys.updateMatrixWorld(true); camera.updateMatrixWorld();
+  placeLabels();
+  
+  if(sys && $('overallStatus').textContent==='CRITICAL'){
+    const pulse=.65+.55*(.5+.5*Math.sin(now*.009));
+    sys.traverse(o=>{if(o.isMesh && o.material===MAT.fail && o.material.emissiveIntensity!==undefined)o.material.emissiveIntensity=pulse;});
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+resize(); load('fan'); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

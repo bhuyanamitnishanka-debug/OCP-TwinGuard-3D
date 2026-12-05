@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hardware CAD Explorer – Exploded View</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root { color-scheme: dark; --bg:#071a33; --line:#2b6cb0; --ink:#cfe6ff; --dim:#7fa6d4; --acc:#ffb547; box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+  html,body { height:100%; margin:0; }
+  body { background-color:var(--bg); color:var(--ink); font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif; overflow:hidden;
+    background-image:
+      linear-gradient(rgba(60,130,220,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(60,130,220,.18) 1px,transparent 1px),
+      linear-gradient(rgba(60,130,220,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(60,130,220,.07) 1px,transparent 1px);
+    background-size:100px 100px,100px 100px,20px 20px,20px 20px; }
+  body::before { content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); background:var(--bg); z-index:10; }
+  #stage { position:absolute; inset:0; }
+  #stage canvas { display:block; width:100%; height:100%; touch-action:none; }
+  #lines { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  #lines path { fill:none; stroke:var(--acc); stroke-width:1; opacity:.85; }
+  #lines circle { fill:var(--bg); stroke:var(--acc); stroke-width:1.5; }
+  .lab { position:absolute; left:0; top:0; border-left:2px solid var(--acc); padding:2px 8px; background:rgba(7,26,51,.72); pointer-events:none; line-height:1.1; will-change:transform; }
+  .lab b { display:block; font-size:15px; font-weight:600; letter-spacing:.02em; color:#fff; }
+  .lab span { display:block; font-size:12px; color:var(--dim); margin-top:2px; }
+  .tab { border:1px solid var(--line); padding:7px 16px; font-size:16px; letter-spacing:.03em; color:var(--dim); background:rgba(7,26,51,.7); cursor:pointer; transition:background .15s,color .15s; }
+  .tab:hover { color:#fff; }
+  .tab[aria-pressed="true"] { background:var(--acc); border-color:var(--acc); color:#1a1000; font-weight:600; }
+  .tab:focus-visible, input:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:4px; background:var(--line); border-radius:2px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; background:var(--acc); border:2px solid #fff; border-radius:50%; cursor:pointer; }
+  input[type=range]::-moz-range-thumb { width:16px; height:16px; background:var(--acc); border:2px solid #fff; border-radius:50%; cursor:pointer; }
+  .panel { background:rgba(7,26,51,.82); border:1px solid var(--line); }
+  @media (max-width:720px){ .lab b{font-size:13px} .lab span{display:none} }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<svg id="lines"></svg>
+<div id="labels"></div>
+
+<header class="absolute left-0 right-0 top-0 z-20 flex flex-wrap items-center justify-between gap-3 px-4 py-3" style="padding-top:calc(env(safe-area-inset-top,0px) + 12px)">
+  <div>
+    <h1 class="text-2xl font-semibold leading-none text-white">Hardware CAD Explorer</h1>
+    <p id="sub" class="mt-1 text-sm" style="color:var(--dim)"></p>
+  </div>
+  <nav class="flex flex-wrap gap-2" aria-label="Hardware system">
+    <button class="tab" data-sys="fan">1U BLDC fan</button>
+    <button class="tab" data-sys="plate">Liquid cold plate</button>
+    <button class="tab" data-sys="fly">Flywheel rotor</button>
+  </nav>
+</header>
+
+<footer class="absolute bottom-0 left-0 right-0 z-20 px-4 pb-4" style="padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)">
+  <div class="panel mx-auto max-w-2xl px-4 py-3">
+    <div class="mb-2 flex items-baseline justify-between">
+      <label for="ex" class="text-lg font-semibold text-white">Exploded view</label>
+      <output id="exv" class="text-lg" style="color:var(--acc)">0%</output>
+    </div>
+    <input id="ex" type="range" min="0" max="100" value="0" step="1">
+    <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm" style="color:var(--dim)">
+      <label class="flex items-center gap-2"><input id="spin" type="checkbox" checked> Spin rotating parts</label>
+      <label class="flex items-center gap-2"><input id="auto" type="checkbox"> Auto-orbit</label>
+      <label class="flex items-center gap-2"><input id="lbl" type="checkbox" checked> Callouts</label>
+      <span class="ml-auto hidden sm:inline">Drag to orbit · scroll to zoom</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.minDistance = 5; controls.maxDistance = 40;
+
+// studio environment for metallic reflections
+(function () {
+  const e = new THREE.Scene();
+  e.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ color:0x2a3d58, side:THREE.BackSide })));
+  [[0,30,0,30,1,30,7],[40,10,0,1,20,30,4],[-40,5,10,1,15,25,3],[0,0,40,30,15,1,2.5],[0,-30,0,40,1,40,1.2]].forEach(a => {
+    const m = new THREE.MeshBasicMaterial(); m.color.setScalar(a[6]);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(a[3], a[4], a[5]), m); b.position.set(a[0], a[1], a[2]); e.add(b);
+  });
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(e).texture;
+})();
+scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(6, 10, 7); scene.add(sun);
+
+const grid = new THREE.GridHelper(40, 40, 0x4aa3ff, 0x2b6cb0);
+grid.position.y = -4.2; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
+
+/* ---------- materials ---------- */
+const std = (c, m, r, x) => new THREE.MeshStandardMaterial(Object.assign({ color:c, metalness:m, roughness:r }, x || {}));
+const MAT = {
+  alu:   std(0xb9bec6, 1, 0.38),
+  pbt:   std(0x16181b, 0.05, 0.55),
+  cu:    std(0xb8683a, 1, 0.28),
+  ss:    std(0xdadde0, 1, 0.18),
+  nd:    std(0x8c9096, 1, 0.26),
+  steel: std(0x6f7780, 1, 0.42),
+  dark:  std(0x2a2f36, 0.9, 0.5),
+  brass: std(0xc9a22a, 1, 0.3),
+  epdm:  std(0x060606, 0, 0.95),
+  acr:   new THREE.MeshPhysicalMaterial({ color:0x9fd8ff, metalness:0, roughness:0.05, transparent:true, opacity:0.3, depthWrite:false, side:THREE.DoubleSide })
+};
+
+/* ---------- geometry helpers ---------- */
+function sweepY(shape, h) {          // extrude shape along +Y, centred
+  const g = new THREE.ExtrudeGeometry(shape, { depth:h, bevelEnabled:false, curveSegments:64 });
+  g.rotateX(-Math.PI / 2); g.translate(0, -h / 2, 0); return g;
+}
+function ringGeo(ro, ri, h) {
+  const s = new THREE.Shape(); s.absarc(0, 0, ro, 0, Math.PI * 2);
+  const p = new THREE.Path(); p.absarc(0, 0, ri, 0, Math.PI * 2, true); s.holes.push(p);
+  return sweepY(s, h);
+}
+function rectPath(P, w, d) { P.moveTo(-w/2,-d/2); P.lineTo(w/2,-d/2); P.lineTo(w/2,d/2); P.lineTo(-w/2,d/2); P.closePath(); return P; }
+function rectRing(w, d, iw, id, h) {
+  const s = rectPath(new THREE.Shape(), w, d); s.holes.push(rectPath(new THREE.Path(), iw, id)); return sweepY(s, h);
+}
+const cyl = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 48);
+function add(g, geo, mat, x, y, z, ry) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); if (ry) m.rotation.y = ry; g.add(m); return m;
+}
+function radial(g, n, r, fn) {       // place n items around the Y axis
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; fn(Math.cos(a) * r, Math.sin(a) * r, a, i); }
+}
+
+/* ---------- system builders ---------- */
+function part(sys, name, spec, y, dy, anchor, build, spin) {
+  const g = new THREE.Group(); build(g); g.position.y = y;
+  g.userData = { y, dy, name, spec, anchor, spin: !!spin }; sys.add(g); sys.userData.parts.push(g);
+}
+
+function buildFan() {
+  const S = new THREE.Group(); S.userData = { parts:[], mid:2.5, cam:[6.5,4.5,8.5], sub:'40 × 40 × 28 mm dual-rotor BLDC · airflow along the vertical axis' };
+  part(S, 'Die-cast aluminum frame', 'ADC12 · 3 struts · 4 mount holes', 0, 0, [2, 0, 0], g => {
+    const s = rectPath(new THREE.Shape(), 4, 4); const h = new THREE.Path(); h.absarc(0,0,1.7,0,Math.PI*2,true); s.holes.push(h);
+    [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(c => { const p = new THREE.Path(); p.absarc(c[0]*1.82, c[1]*1.82, .12, 0, Math.PI*2, true); s.holes.push(p); });
+    add(g, sweepY(s, 1.2), MAT.alu);
+    add(g, cyl(.5, .5, .5), MAT.alu, 0, -.35, 0);
+    [90,210,330].forEach(d => { const a = d * Math.PI/180; add(g, new THREE.BoxGeometry(1.3, .5, .14), MAT.alu, Math.cos(a)*1.1, -.35, Math.sin(a)*1.1, -a); });
+  });
+  part(S, 'Copper stator windings', '9-slot core · enamelled Cu wire', 0.2, 1.1, [.85, 0, 0], g => {
+    add(g, ringGeo(.5, .22, .4), MAT.dark);
+    radial(g, 9, .68, (x, z) => add(g, cyl(.15, .15, .46, 24), MAT.cu, x, 0, z));
+  });
+  part(S, 'Stainless dual ball bearing (lower)', 'AISI 440C · 4 mm bore', 0.1, 2.0, [.2, 0, 0], g => {
+    add(g, ringGeo(.22, .1, .18), MAT.ss);
+    radial(g, 8, .16, (x, z) => add(g, new THREE.SphereGeometry(.045, 12, 12), MAT.ss, x, 0, z));
+  });
+  part(S, 'Neodymium magnet rotor + shaft', 'N42SH ring · 8 poles', 0.2, 3.0, [.95, 0, 0], g => {
+    add(g, ringGeo(.97, .9, .4), MAT.nd);
+    add(g, cyl(.1, .1, 1.2, 24), MAT.ss, 0, .2, 0);
+  }, true);
+  part(S, 'Stainless dual ball bearing (upper)', 'Shielded · grease packed', 0.34, 4.0, [.2, 0, 0], g => {
+    add(g, ringGeo(.22, .1, .18), MAT.ss);
+    radial(g, 8, .16, (x, z) => add(g, new THREE.SphereGeometry(.045, 12, 12), MAT.ss, x, 0, z));
+  });
+  part(S, 'PBT impeller · 30% glass fiber', '11 blades · hub cup 2.16 mm wall', 0.25, 5.0, [1.5, .25, 0], g => {
+    add(g, ringGeo(1.08, .97, .5), MAT.pbt);
+    add(g, cyl(1.08, 1.08, .08, 48), MAT.pbt, 0, .29, 0);
+    radial(g, 11, 1.37, (x, z, a) => {
+      const piv = new THREE.Group(); piv.position.set(x, .02, z); piv.rotation.y = -a;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(.6, .03, .36), MAT.pbt); b.rotation.x = .55; piv.add(b); g.add(piv);
+    });
+  }, true);
+  return S;
+}
+
+function buildPlate() {
+  const S = new THREE.Group(); S.userData = { parts:[], mid:1.6, cam:[8,5,9.5], sub:'Direct-to-chip cold plate · G1/4 inlet and outlet' };
+  part(S, 'Copper micro-channel base', 'C11000 · 22 skived fins · 0.06 mm', 0, 0, [2.5, 0, 0], g => {
+    add(g, new THREE.BoxGeometry(5, .35, 3.5), MAT.cu);
+    for (let i = 0; i < 22; i++) add(g, new THREE.BoxGeometry(3.6, .22, .06), MAT.cu, 0, .28, -1.2 + i * .1143);
+  });
+  part(S, 'Black EPDM O-ring gasket', '70 Shore A · 2 mm section', 0.44, 1.0, [2.5, 0, 0], g => {
+    add(g, rectRing(5, 3.5, 3.9, 2.7, .08), MAT.epdm);
+    add(g, rectRing(4.2, 3.0, 3.95, 2.75, .07), MAT.epdm, 0, .07, 0);
+  });
+  part(S, 'Clear acrylic top manifold', 'PMMA · visible flow chamber', 0.48, 2.0, [2.5, .5, 0], g => {
+    add(g, rectRing(5, 3.5, 3.9, 2.7, .7), MAT.acr, 0, .35, 0);
+    add(g, new THREE.BoxGeometry(5, .2, 3.5), MAT.acr, 0, .8, 0);
+  });
+  part(S, 'Brass G1/4 fittings', 'Hex nut · barb · inlet / outlet', 1.38, 3.3, [1.6, .5, 0], g => {
+    [-1.6, 1.6].forEach(x => {
+      add(g, cyl(.38, .38, .2, 6), MAT.brass, x, .1, 0);
+      add(g, cyl(.22, .22, .7, 32), MAT.brass, x, .5, 0);
+      add(g, cyl(.3, .3, .08, 32), MAT.brass, x, .8, 0);
+    });
+  });
+  return S;
+}
+
+function buildFly() {
+  const S = new THREE.Group(); S.userData = { parts:[], mid:0, cam:[8.5,5,10], sub:'Kinetic energy storage · magnetically coupled rotor on vertical shaft' };
+  part(S, 'Copper stator ring', '18 coils · steel back plate', -0.75, -1.8, [2.0, .1, 0], g => {
+    add(g, ringGeo(2.3, 1.1, .12), MAT.dark, 0, -.12, 0);
+    radial(g, 18, 1.7, (x, z) => add(g, cyl(.16, .16, .35, 20), MAT.cu, x, .1, z));
+  });
+  part(S, 'Magnetic coupler', '16 NdFeB segments · steel yoke', -0.3, -0.9, [2.2, 0, 0], g => {
+    add(g, ringGeo(2.2, 1.2, .1), MAT.steel, 0, -.075, 0);
+    radial(g, 16, 1.7, (x, z, a) => add(g, new THREE.BoxGeometry(.32, .14, .2), MAT.nd, x, .02, z, -a));
+  }, true);
+  part(S, 'Weighted steel flywheel disc', 'Forged 4140 · heavy rim', 0, 0, [3, 0, 0], g => {
+    const pts = [[.35,-.25],[.8,-.25],[.8,-.08],[2.3,-.08],[2.3,-.35],[3,-.35],[3,.35],[2.3,.35],[2.3,.08],[.8,.08],[.8,.25],[.35,.25],[.35,-.25]].map(p => new THREE.Vector2(p[0], p[1]));
+    const m = add(g, new THREE.LatheGeometry(pts, 96), std(0x7d848c, 1, .35, { side:THREE.DoubleSide }));
+  }, true);
+  part(S, 'Stainless shaft + retaining cap', 'Ø 0.6 shaft · locking flange', 0, 1.8, [0, .7, 0], g => {
+    add(g, cyl(.3, .3, 1.8, 32), MAT.ss, 0, .4, 0);
+    add(g, cyl(.5, .5, .12, 32), MAT.ss, 0, 1.0, 0);
+  }, true);
+  return S;
+}
+const BUILD = { fan:buildFan, plate:buildPlate, fly:buildFly };
+
+/* ---------- state / labels ---------- */
+let sys = null, current = 'fan', amount = 0, target = 0;
+const linesEl = $('lines'), labelsEl = $('labels');
+const NS = 'http://www.w3.org/2000/svg';
+
+function load(key) {
+  if (sys) scene.remove(sys);
+  labelsEl.innerHTML = ''; linesEl.innerHTML = '';
+  current = key; sys = BUILD[key](); scene.add(sys);
+  sys.userData.parts.forEach(g => {
+    const el = document.createElement('div'); el.className = 'lab';
+    el.innerHTML = '<b></b><span></span>'; el.firstChild.textContent = g.userData.name; el.lastChild.textContent = g.userData.spec;
+    labelsEl.appendChild(el);
+    const path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 3.5);
+    linesEl.appendChild(path); linesEl.appendChild(dot);
+    Object.assign(g.userData, { el, path, dot });
+  });
+  $('sub').textContent = sys.userData.sub;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.sys === key));
+  const c = sys.userData.cam; camera.position.set(c[0], c[1] + target * sys.userData.mid, c[2]);
+  controls.target.set(0, target * sys.userData.mid, 0);
+}
+
+function placeLabels() {
+  const show = $('lbl').checked; labelsEl.style.display = linesEl.style.display = show ? '' : 'none';
+  if (!show) return;
+  const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 720, colX = w - (narrow ? 140 : 260);
+  const items = sys.userData.parts.map(p => {
+    const v = p.localToWorld(new THREE.Vector3(...p.userData.anchor)).project(camera);
+    return { p, x:(v.x + 1) / 2 * w, y:(1 - v.y) / 2 * h };
+  }).sort((a, b) => a.y - b.y);
+  const top = 110, bot = h - 190, gap = items.length > 1 ? (bot - top) / (items.length - 1) : 0;
+  items.forEach((it, i) => {
+    const ly = top + gap * i, u = it.p.userData;
+    u.el.style.width = (narrow ? 130 : 240) + 'px';
+    u.el.style.transform = `translate(${colX}px,${ly - 16}px)`;
+    u.path.setAttribute('d', `M${it.x},${it.y}L${colX - 22},${ly}L${colX},${ly}`);
+    u.dot.setAttribute('cx', it.x); u.dot.setAttribute('cy', it.y);
+  });
+}
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+
+/* ---------- UI ---------- */
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => load(b.dataset.sys)));
+$('ex').addEventListener('input', e => { target = e.target.value / 100; $('exv').textContent = e.target.value + '%'; });
+$('auto').addEventListener('change', e => controls.autoRotate = e.target.checked);
+controls.autoRotateSpeed = 1.2;
+
+/* ---------- loop ---------- */
+let last = performance.now(), prevMid = 0;
+function tick(now) {
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  amount += (target - amount) * Math.min(1, dt * 7);          // smooth ease
+  const spin = $('spin').checked;
+  sys.userData.parts.forEach(p => {
+    p.position.y = p.userData.y + p.userData.dy * amount;
+    if (spin && p.userData.spin) p.rotation.y += dt * 3;
+  });
+  const mid = amount * sys.userData.mid, d = mid - prevMid; prevMid = mid;
+  controls.target.y += d; camera.position.y += d;
+  controls.update(); sys.updateMatrixWorld(true); camera.updateMatrixWorld();
+  placeLabels();
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+resize(); load('fan'); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

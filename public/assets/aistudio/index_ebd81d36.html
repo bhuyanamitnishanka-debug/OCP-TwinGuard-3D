@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinGuard 3D – Engineering Dossier</title>
+<meta name="description" content="Browser-native digital-twin labs for data-center cooling, PEM hydrogen fuel cells and flywheel UPS, each with a five-level engineering guide.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  :root { color-scheme:dark; --bg:#07131f; --panel:#0b1d2e; --line:#1f5c85; --ink:#dcecf7; --dim:#86a9c4; --acc:#ffb020; --cy:#22d3ee; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background-color:var(--bg); color:var(--ink); font-family:Barlow,system-ui,sans-serif; line-height:1.55;
+    background-image:linear-gradient(rgba(34,150,210,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(34,150,210,.12) 1px,transparent 1px);
+    background-size:48px 48px; }
+  h1,h2,h3,.cond { font-family:"Barlow Condensed",Barlow,sans-serif; }
+  .panel { background:rgba(11,29,46,.92); border:1px solid var(--line); }
+  .tab { border:1px solid var(--line); background:rgba(11,29,46,.8); color:var(--dim); padding:10px 16px; text-align:left; cursor:pointer; transition:background .15s,color .15s; }
+  .tab:hover { color:#fff; }
+  .tab[aria-selected="true"] { background:var(--acc); border-color:var(--acc); color:#1a1000; }
+  .tab:focus-visible, .btn:focus-visible, summary:focus-visible, input:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  .btn { display:inline-block; border:1px solid var(--cy); color:var(--cy); padding:7px 14px; font-weight:600; text-decoration:none; background:transparent; cursor:pointer; }
+  .btn:hover { background:var(--cy); color:#02222b; }
+  details { border-top:1px solid var(--line); }
+  summary { cursor:pointer; padding:14px 4px; list-style:none; display:flex; gap:12px; align-items:baseline; }
+  summary::-webkit-details-marker { display:none; }
+  summary .no { color:var(--acc); font-size:22px; font-weight:700; min-width:24px; }
+  summary .t { font-size:22px; font-weight:600; color:#fff; }
+  summary .aud { color:var(--dim); font-size:14px; margin-left:auto; text-align:right; }
+  summary::after { content:"+"; color:var(--dim); font-size:22px; margin-left:8px; }
+  details[open] > summary::after { content:"−"; }
+  .body { padding:0 4px 20px 36px; max-width:78ch; }
+  .eq { font-family:"Cambria Math",Cambria,"Times New Roman",serif; font-size:19px; background:#06111b; border-left:3px solid var(--acc); padding:8px 14px; margin:8px 0; overflow-x:auto; white-space:nowrap; }
+  dl.vars { display:grid; grid-template-columns:max-content 1fr; gap:2px 14px; font-size:15px; color:var(--dim); margin:6px 0 14px; }
+  dl.vars dt { font-family:"Cambria Math",Cambria,serif; color:var(--ink); }
+  .note { border:1px dashed var(--acc); padding:10px 14px; font-size:15px; color:#f3dcae; margin-top:16px; }
+  ol.steps { counter-reset:s; padding:0; list-style:none; }
+  ol.steps li { counter-increment:s; position:relative; padding-left:38px; margin:10px 0; }
+  ol.steps li::before { content:counter(s); position:absolute; left:0; top:0; width:26px; height:26px; border:1px solid var(--acc); color:var(--acc); text-align:center; font-weight:700; line-height:24px; }
+  .svgwrap { overflow-x:auto; background:#06111b; border:1px solid var(--line); }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:4px; background:var(--line); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; background:var(--acc); border:2px solid #fff; border-radius:50%; cursor:pointer; }
+  input[type=range]::-moz-range-thumb { width:16px; height:16px; background:var(--acc); border:2px solid #fff; border-radius:50%; cursor:pointer; }
+  @media (max-width:640px){ .body{padding-left:4px} summary .aud{display:none} }
+</style>
+</head>
+<body>
+<header class="mx-auto max-w-5xl px-4 pt-8">
+  <h1 class="text-4xl font-bold leading-none text-white sm:text-5xl">TwinGuard 3D</h1>
+  <p class="mt-2 max-w-2xl text-lg" style="color:var(--dim)">Three browser-native digital-twin labs for data-center cooling, hydrogen power and kinetic energy storage. Each one comes with a five-level guide, from a middle-school analogy to the math and the build sequence.</p>
+</header>
+
+<main class="mx-auto max-w-5xl px-4 pb-16 pt-6">
+  <div id="tabs" role="tablist" aria-label="Engineering modules" class="grid gap-2 sm:grid-cols-3"></div>
+  <article id="view" class="panel mt-4 px-4 py-5 sm:px-6" role="tabpanel" aria-live="polite"></article>
+  <p class="mt-6 max-w-3xl text-sm" style="color:var(--dim)">Educational and exploratory models. Default values are illustrative design assumptions. Do not use them for equipment qualification, safety certification or procurement without measured data, vendor specifications and the applicable standards.</p>
+</main>
+
+<script>
+const MODULES = [
+{
+  id:'cooling', tab:'OCP-TwinGuard 3D', sub:'Data-center cooling & liquid cold plate',
+  heading:'OCP-TwinGuard 3D: data-center cooling and liquid cold plate',
+  labs:[['cooling.html','Open the 3D lab']],
+  simple:'Imagine running a marathon in a heavy winter coat. You would overheat and collapse. A computer chip (GPU or CPU) is a sprinter inside a tiny metal box, and it gets that hot. To keep it from melting, we either blow air across metal fins with small, very fast fans, or pump cold liquid through tiny copper tunnels sitting right on top of the chip.',
+  eng:'High-density 1U/2U Open Compute Project (OCP) server blades running 700–1000 W TDP exceed what ordinary ABS-framed fans can handle. Industrial 40×56 mm counter-rotating BLDC fans use die-cast aluminum frames, 30% glass-fiber PBT impellers (PBT-GF30, UL 94 V-0) and stainless-steel dual ball bearings, and are specified for roughly 800 Pa of static pressure at 15,000–25,000 rpm‡. Above about 700 W per socket, direct-to-chip C11000 copper micro-channel cold plates with EPDM gaskets target thermal resistance below 0.030 °C/W‡, following ASHRAE TC 9.9 thermal guidelines.',
+  formulas:[
+    { name:'Fan affinity laws', eqs:['Q₂ = Q₁ · (N₂ / N₁)','ΔP₂ = ΔP₁ · (N₂ / N₁)²','P₂ = P₁ · (N₂ / N₁)³'],
+      vars:[['Q','airflow, CFM'],['ΔP','static pressure, Pa (or mmH₂O)'],['P','shaft power, W'],['N','fan speed, rpm']],
+      example:'Doubling speed from 10,000 to 20,000 rpm gives 2× the airflow, 4× the pressure and 8× the power.' },
+    { name:'Chip junction temperature', eqs:['T_junction = T_inlet + P_GPU × R_th'],
+      vars:[['T_inlet','air or coolant inlet temperature, °C'],['P_GPU','thermal load, W'],['R_th','thermal resistance, °C/W']],
+      example:'A 1000 W GPU at 0.030 °C/W on 30 °C coolant sits about 60 °C (30 + 1000 × 0.030).' }
+  ],
+  diagrams:[
+    { title:'Counter-rotating BLDC fan', layers:[
+      {n:'Die-cast aluminum frame',c:'#b9bec6',w:300,h:30},{n:'Lower stainless ball bearing',c:'#dadde0',w:90,h:16},{n:'Copper stator windings',c:'#b8683a',w:150,h:26},
+      {n:'Neodymium magnet rotor (0.5 mm air gap)',c:'#8c9096',w:190,h:24},{n:'PBT-GF30 impeller',c:'#2a2d33',w:280,h:30} ] },
+    { title:'Liquid cold plate', layers:[
+      {n:'C11000 copper micro-channel base',c:'#b8683a',w:300,h:26},{n:'Black EPDM O-ring gasket',c:'#1a1a1a',w:300,h:10},{n:'Clear acrylic top manifold',c:'#7cc4ea',w:300,h:30},{n:'Brass G1/4 fittings',c:'#c9a22a',w:120,h:22} ] }
+  ],
+  steps:['Press-fit the stainless-steel dual ball bearings into the die-cast aluminum hub housing.','Mount the wound copper stator core and check insulation resistance.','Slide the neodymium permanent-magnet rotor onto the shaft, keeping a 0.5 mm radial air gap.','Seat the EPDM O-ring in the groove of the C11000 copper micro-channel baseplate and torque the perimeter screws in a star pattern so the coolant cannot leak.'],
+  deploy:['Hyperscale AI data centers and cloud server farms (1U/2U GPU compute racks).','Edge telecom micro-data centers and high-performance computing (HPC) clusters.'],
+  notes:['‡ Illustrative design targets, not measured data.','The cold-plate formula treats the whole path as one lumped thermal resistance. Real plates vary with flow rate, coolant and chip hot spots.']
+},
+{
+  id:'hydrogen', tab:'Gemini-HydroGuard 3D', sub:'PEM hydrogen fuel cell power stack',
+  heading:'Gemini-HydroGuard 3D: PEM hydrogen fuel cell power stack',
+  labs:[['hydrogen.html','Open the 3D lab']],
+  simple:'A normal battery stores electricity in chemicals until it runs empty. A hydrogen fuel cell is more like an engine that keeps going as long as you feed it hydrogen gas and air. Inside a thin plastic-like sheet called the membrane, hydrogen splits into tiny charged particles. That makes clean electricity for a building or a vehicle, and the only thing that comes out of the exhaust is water.',
+  eng:'A modular Proton Exchange Membrane (PEM) stack converts chemical Gibbs free energy straight into DC power without combustion. Machined graphite or gold-coated titanium bipolar plates carry humidified H₂ (anode) and O₂/air (cathode) through porous carbon-cloth gas diffusion layers (GDL) to a platinum-catalyzed membrane electrode assembly (MEA). Operating at about 60–80 °C keeps the polymer hydrated. Hydrogen fuel quality is governed by ISO 14687.',
+  formulas:[
+    { name:'Nernst reversible cell voltage', eqs:['E_cell = E⁰ − (R·T / 2F) · ln [ p_H₂O / ( p_H₂ · p_O₂^0.5 ) ]'],
+      vars:[['E⁰','standard cell voltage, ≈ 1.229 V'],['R','gas constant, 8.314 J/(mol·K)'],['T','stack temperature, K'],['F','Faraday constant, 96,485 C/mol'],['p','partial pressures, relative to 1 atm']] },
+    { name:'Hydrogen consumption and waste heat', eqs:['ṅ_H₂ = I · N_cells / (2F)   [mol/s]','Q_heat = P_elec · ( 1.254 / V_cell − 1 )   [kW]'],
+      vars:[['I','stack current, A'],['N_cells','number of series cells'],['V_cell','operating voltage per cell, V'],['P_elec','electrical output, kW'],['1.254','thermoneutral voltage, lower-heating-value basis (use 1.481 V for HHV)']],
+      example:'At 0.7 V per cell, heat is about 0.79 × the electrical output: P_elec × (1.254 / 0.7 − 1).' }
+  ],
+  diagrams:[
+    { title:'PEM stack (one repeating cell shown)', layers:[
+      {n:'Anodized aluminum end plate + insulation + current collector',c:'#2b6cb8',w:320,h:30},{n:'Graphite / titanium anode bipolar plate + Viton gasket',c:'#555a62',w:300,h:22},
+      {n:'GDL – MEA (Pt catalyst) – GDL sandwich',c:'#7cc4ea',w:240,h:20},{n:'Cathode bipolar plate',c:'#a4aab0',w:300,h:22},{n:'Opposite end plate + tie rods',c:'#b9bec6',w:320,h:30} ] }
+  ],
+  steps:['Place the anodized aluminum end plate, a dielectric insulation sheet and the gold/tin-plated copper current collector on the alignment jig.','Stack the machined graphite or titanium anode bipolar plate and fit the Viton/EPDM perimeter gasket.','Align the GDL–MEA–GDL sandwich so the platinum catalyst zone matches the serpentine gas channels, without tearing the membrane.','Cap with the cathode bipolar plate and the opposite end plate, then tighten the high-tensile tie rods in small increments to an even clamping pressure.'],
+  deploy:['Zero-emission data-center backup microgrids (as an alternative to diesel generators).','Green-hydrogen energy hubs, heavy electric transport and off-grid telecom towers.'],
+  notes:['The Nernst equation gives the open-circuit ideal. Real cell voltage is lower because of activation, ohmic and mass-transport losses.','Clamping pressure, humidity and purge strategy matter as much as the plate geometry. Take real values from the stack vendor.']
+},
+{
+  id:'flywheel', tab:'Grid-KineticGuard 3D', sub:'Regenerative kinetic flywheel UPS',
+  heading:'Grid-KineticGuard 3D: regenerative kinetic flywheel UPS',
+  labs:[['flywheel.html','Open the 3D lab'],['GridKineticEngine.ts','View the TypeScript engine']],
+  simple:'Have you ever spun a heavy bicycle wheel or a top and noticed how hard it is to stop? A flywheel is a very heavy, very smooth steel or carbon wheel spinning thousands of times a minute inside an airless chamber. When the power grid blinks, the spinning wheel works like a mechanical battery. It turns its motion back into electricity within milliseconds, so the servers never switch off.',
+  eng:'Kinetic uninterruptible power supplies (UPS) bridge sub-second AI compute transients and short outages without the wear of chemical batteries. A forged AISI 4340 steel rotor (or a carbon-fiber composite rim) is levitated by closed-loop PID active magnetic bearings (AMB) across an assumed 0.5 mm radial air gap, inside a vacuum housing that greatly reduces ω³ aerodynamic windage drag. Touchdown ball bearings catch the rotor if the levitation fails. The accompanying engine uses RK4 transient solving, a thermal/windage model and a 1,000-trial Weibull Monte Carlo to explore ride-through and reliability. Rotor balance is specified with ISO 21940-11 (which carries forward ISO 1940-1), and UPS performance with IEC 62040. The engine does not certify compliance with either.',
+  formulas:[
+    { name:'Kinetic energy and centrifugal hoop stress', eqs:['E = ½ · I · ω²   [J]','I = ½ · m · r²,    ω = 2π·N / 60','σ_hoop = ρ · ω² · r²   [Pa]'],
+      vars:[['I','moment of inertia, kg·m²'],['ω','angular velocity, rad/s'],['N','speed, rpm'],['ρ','material density, kg/m³'],['r','outer radius, m']],
+      example:'Design example: 350 kg, r = 0.30 m, 10,000 rpm gives 8.63 MJ (2.40 kWh) and a tip speed of about 314 m/s. The formula above is the thin-ring upper bound (about 775 MPa for steel). A solid disc peaks at ((3+ν)/8) times that, about 319 MPa, a safety factor of about 2.7 against 850 MPa yield.' },
+    { name:'Active magnetic bearing force and PID control', eqs:['F_em = k_i · i_c + k_x · x','i_c(t) = K_p·e(t) + K_i·∫e(t)dt + K_d·de(t)/dt'],
+      vars:[['k_i','current stiffness, N/A'],['k_x','negative open-loop stiffness, N/m (k_x < 0)'],['x','radial displacement, m'],['e','position error, m'],['K_p, K_i, K_d','proportional, integral and derivative gains']],
+      example:'The loop is stable only if k_i · K_p is larger than |k_x|, so the controller must beat the magnet’s own pull toward the wall.' }
+  ],
+  diagrams:[
+    { title:'Flywheel module (vertical axis)', layers:[
+      {n:'Steel vacuum containment housing + base plate',c:'#aeb4bc',w:320,h:30},{n:'Lower AMB stator + touchdown ball bearing',c:'#22d3ee',w:190,h:22},
+      {n:'Flywheel rotor + permanent-magnet motor core',c:'#8b929b',w:300,h:34},{n:'Upper AMB assembly',c:'#22d3ee',w:190,h:22},{n:'Burst lid + high-vacuum elastomer seal',c:'#cfd6dd',w:320,h:26} ] }
+  ],
+  steps:['Bolt the heavy steel lower vacuum housing to a vibration-isolated concrete pad.','Install the lower active magnetic bearing (AMB) stator coils and the mechanical touchdown backup ball bearing.','Lower the dynamically balanced flywheel rotor (balance grade G1.0 or better) and the permanent-magnet motor core onto the central shaft alignment fixture.','Mount the upper AMB assembly, seal the burst-containment lid with a high-vacuum elastomer ring, and evacuate the chamber before energizing magnetic levitation.'],
+  deploy:['AI hyperscale data-center power rooms (absorbing sudden GPU load spikes).','Semiconductor fabs, hospital critical-care areas and grid frequency-stabilization substations.'],
+  notes:['Speed depends on the product. The design example here is 10,000 rpm. Commercial units from published datasheets range from about 7,700 to about 36,750 rpm.','Rotor, bearing, vacuum and threshold numbers are design assumptions. Check them against UL 1778, IEC 62040-3 and a containment analysis before relying on them.']
+}
+];
+
+/* ---------- SVG exploded / assembled schematic ---------- */
+const NSVG = 'http://www.w3.org/2000/svg';
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function stackSVG(layers, gap, title) {
+  const W = 640, cx = 150, top = 36;
+  let y = top, out = '';
+  const total = layers.reduce((a, l) => a + l.h, 0) + gap * (layers.length - 1) + top + 24;
+  out += `<rect width="${W}" height="${total}" fill="#06111b"/>`;
+  out += `<text x="12" y="22" fill="#dcecf7" font-family="Barlow Condensed,Arial,sans-serif" font-size="17" font-weight="600">${esc(title)}</text>`;
+  out += `<line x1="${cx}" y1="${top - 6}" x2="${cx}" y2="${total - 12}" stroke="#ffb020" stroke-width="1" stroke-dasharray="6 4" opacity=".8"/>`;
+  // draw bottom layer first in the list; the list is assembly order, so it appears bottom-to-top
+  const rows = layers.map((l, i) => i).reverse();
+  rows.forEach(i => {
+    const l = layers[i];
+    out += `<rect x="${cx - l.w / 2}" y="${y}" width="${l.w}" height="${l.h}" rx="2" fill="${l.c}" stroke="#0a1620" stroke-width="1"/>`;
+    const ty = y + l.h / 2;
+    out += `<circle cx="${cx + 175}" cy="${ty}" r="10" fill="none" stroke="#ffb020"/><text x="${cx + 175}" y="${ty + 4}" fill="#ffb020" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle">${i + 1}</text>`;
+    out += `<line x1="${cx + l.w / 2}" y1="${ty}" x2="${cx + 165}" y2="${ty}" stroke="#86a9c4" stroke-width=".8"/>`;
+    out += `<text x="${cx + 195}" y="${ty + 4}" fill="#dcecf7" font-family="Barlow,Arial,sans-serif" font-size="13">${esc(l.n)}</text>`;
+    y += l.h + gap;
+  });
+  return `<svg xmlns="${NSVG}" viewBox="0 0 ${W} ${total}" width="${W}" height="${total}" role="img" aria-label="${esc(title)} exploded-to-assembly schematic">${out}</svg>`;
+}
+function downloadSVG(svg, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([svg], { type:'image/svg+xml' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- rendering ---------- */
+const tabs = document.getElementById('tabs'), view = document.getElementById('view');
+let current = 0;
+MODULES.forEach((m, i) => {
+  const b = document.createElement('button'); b.className = 'tab'; b.setAttribute('role', 'tab'); b.id = 'tab-' + m.id;
+  b.innerHTML = `<span class="cond block text-xl font-semibold">0${i + 1}. ${m.tab}</span><span class="block text-sm">${m.sub}</span>`;
+  b.addEventListener('click', () => show(i)); tabs.appendChild(b);
+});
+const sec = (no, title, aud, inner, open) => `<details${open ? ' open' : ''}><summary><span class="no">${no}</span><span class="t">${title}</span><span class="aud">${aud}</span></summary><div class="body">${inner}</div></details>`;
+
+function show(i) {
+  current = i; const m = MODULES[i];
+  [...tabs.children].forEach((b, k) => b.setAttribute('aria-selected', k === i));
+  view.setAttribute('aria-labelledby', 'tab-' + m.id);
+  const formulas = m.formulas.map(f => `
+    <h3 class="mt-4 text-lg font-semibold text-white">${f.name}</h3>
+    ${f.eqs.map(e => `<div class="eq">${e}</div>`).join('')}
+    <dl class="vars">${f.vars.map(v => `<dt>${v[0]}</dt><dd>${v[1]}</dd>`).join('')}</dl>
+    ${f.example ? `<p class="text-sm"><b>Worked example.</b> ${f.example}</p>` : ''}`).join('');
+  const diagrams = m.diagrams.map((d, k) => `
+    <div class="mb-6" data-d="${k}">
+      <div class="svgwrap"><div class="sv"></div></div>
+      <div class="mt-2 flex items-center gap-3 text-sm">
+        <label for="g-${k}" class="whitespace-nowrap">Exploded</label>
+        <input id="g-${k}" type="range" min="4" max="60" value="40" aria-label="Explode ${d.title}">
+        <button class="btn" data-dl="${k}">Download SVG</button>
+      </div>
+    </div>`).join('');
+  view.innerHTML = `
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <h2 class="text-3xl font-bold leading-tight text-white">${m.heading}</h2>
+      <div class="flex flex-wrap gap-2">${m.labs.map(l => `<a class="btn" href="${l[0]}">${l[1]}</a>`).join('')}
+        <button class="btn" id="toggleAll" style="border-color:var(--dim);color:var(--dim)">Collapse all</button></div>
+    </div>
+    ${sec(1, 'Simple explanation', '8th-grade level', `<p>${m.simple}</p>`, true)}
+    ${sec(2, 'Engineering architecture', 'Senior engineer level', `<p>${m.eng}</p>`, true)}
+    ${sec(3, 'Core formulas', 'Math, with units', formulas, true)}
+    ${sec(4, 'Drawing and build sequence', 'Exploded to assembled', `${diagrams}<ol class="steps">${m.steps.map(s => `<li>${s}</li>`).join('')}</ol>`, true)}
+    ${sec(5, 'Where it is deployed', 'Real-world setup', `<ul class="list-disc pl-5">${m.deploy.map(s => `<li>${s}</li>`).join('')}</ul>`, true)}
+    <div class="note"><b>Accuracy notes</b><ul class="mt-1 list-disc pl-5">${m.notes.map(n => `<li>${n}</li>`).join('')}</ul></div>`;
+  m.diagrams.forEach((d, k) => {
+    const root = view.querySelector(`[data-d="${k}"]`), slider = root.querySelector('input'), sv = root.querySelector('.sv');
+    const draw = () => { sv.innerHTML = stackSVG(d.layers, +slider.value, d.title); };
+    slider.addEventListener('input', draw); draw();
+    root.querySelector('[data-dl]').addEventListener('click', () => downloadSVG(stackSVG(d.layers, +slider.value, d.title), `${m.id}-${k + 1}-exploded.svg`));
+  });
+  const all = document.getElementById('toggleAll');
+  all.addEventListener('click', () => {
+    const ds = view.querySelectorAll('details'), anyOpen = [...ds].some(x => x.open);
+    ds.forEach(x => x.open = !anyOpen); all.textContent = anyOpen ? 'Expand all' : 'Collapse all';
+  });
+}
+show(0);
+</script>
+</body>
+</html>

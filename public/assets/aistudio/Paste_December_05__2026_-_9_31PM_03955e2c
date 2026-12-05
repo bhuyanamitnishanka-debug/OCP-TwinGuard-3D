@@ -1,0 +1,866 @@
+Below is a complete, publication-ready README for **TwinGuard 3D**, written for GitHub visitors, SelectUSA and RVO reviewers, investors, engineering mentors, and students.
+
+I've retained your three-module vision and technical architecture while making the engineering claims more defensible. In particular, the README distinguishes proposed deployment applications from verified installations, and educational simulation from certified industrial validation.
+
+# TwinGuard 3D
+
+### Industrial Digital Twin Validation Platform for Cooling, Hydrogen Power & Kinetic Energy Storage
+
+**An open-source, browser-native engineering platform for visualizing, exploring, and evaluating advanced industrial infrastructure systems.**
+
+
+
+
+
+
+
+
+
+
+
+---
+
+## 1. Executive Overview
+
+**TwinGuard 3D** is a conceptual industrial digital-twin and engineering validation platform integrating three important technology areas:
+
+1. High-density data-center cooling.
+2. Proton Exchange Membrane (PEM) hydrogen fuel-cell power.
+3. Flywheel-based kinetic energy storage and UPS systems.
+
+The platform combines procedural 3D visualization, interactive engineering explanations, mathematical models, simulation tools, and educational assembly guides in a unified browser-based environment.
+
+Its purpose is to make complex industrial engineering systems easier to understand, investigate, communicate, and progressively validate.
+
+TwinGuard 3D is designed to serve multiple audiences:
+
+- Engineering students and educators.
+- Data-center architects and infrastructure researchers.
+- Hydrogen and clean-energy developers.
+- Energy-storage researchers.
+- Digital-twin and simulation developers.
+- Investors, mentors, and innovation-program reviewers.
+
+The platform emphasizes transparent engineering assumptions, explainable mathematical models, and accessible technical communication.
+
+**Core principle: Make advanced engineering understandable without hiding its technical foundations.**
+
+## 2. Mission & Vision
+
+### The Infrastructure Challenge
+
+Modern infrastructure faces three increasingly important engineering challenges:
+
+**AI computing and thermal management**
+
+High-density GPU computing creates concentrated thermal loads. Efficient cooling requires coordinated airflow, heat transfer, liquid cooling, and system monitoring.
+
+**Hydrogen and distributed power**
+
+Hydrogen fuel cells offer a pathway for converting hydrogen's chemical energy into electricity for selected stationary and mobile applications.
+
+**Power continuity and energy storage**
+
+Critical computing and industrial facilities require reliable power systems capable of responding to sudden load changes and grid disturbances.
+
+### Our Mission
+
+TwinGuard 3D aims to bridge the gap between:
+
+- Engineering simulation.
+- Interactive digital-twin visualization.
+- Technical education.
+- Industrial system architecture.
+- Early-stage design exploration.
+
+### Our Vision
+
+A future where engineering knowledge is:
+
+- Visual and interactive.
+- Open and accessible.
+- Mathematically explainable.
+- Educationally understandable.
+- Progressively verifiable against real-world measurements.
+
+## 3. Platform Modules
+
+### Module 01 — OCP-TwinGuard 3D
+
+#### Thermal & Airflow Validation Laboratory
+
+**Focus:** AI data-center rack cooling, server airflow, and direct-to-chip liquid cooling.
+
+The OCP-TwinGuard module explores thermal management architectures for high-density computing infrastructure.
+
+**Engineering areas**
+
+- Counter-rotating BLDC server fan concepts.
+- High-static-pressure airflow.
+- GPU and CPU thermal management.
+- Direct-to-chip liquid cooling.
+- Copper cold-plate architecture.
+- Coolant flow and heat-transfer analysis.
+- Fan affinity-law calculations.
+- Thermal resistance and temperature estimation.
+
+**Core engineering concepts**
+
+- Airflow and pressure relationships.
+- Fan speed and power scaling.
+- Heat transfer through solid and liquid interfaces.
+- Thermal resistance networks.
+- Cooling-system operating limits.
+
+**Standards and technical references**
+
+- Open Compute Project (OCP) hardware and rack design resources.
+- ASHRAE TC 9.9 thermal guidance for data-processing environments.
+
+These are engineering reference frameworks; their applicability depends on the particular equipment and deployment design.
+
+**Proposed deployment environments**
+
+- Hyperscale AI data centers.
+- GPU computing clusters.
+- Cloud infrastructure facilities.
+- Edge and telecom micro-data centers.
+- High-performance computing installations.
+
+### Module 02 — Gemini-HydroGuard 3D
+
+#### PEM Hydrogen Fuel-Cell Validation Laboratory
+
+**Focus:** Hydrogen-to-electricity conversion and modular fuel-cell power systems.
+
+Gemini-HydroGuard explores the electrochemical principles and system architecture of Proton Exchange Membrane fuel cells.
+
+**Engineering areas**
+
+- PEM fuel-cell stack architecture.
+- Hydrogen and oxygen reaction pathways.
+- Membrane Electrode Assembly (MEA).
+- Gas Diffusion Layers (GDL).
+- Bipolar plate flow channels.
+- Hydrogen utilization.
+- Electrical power estimation.
+- Thermal management.
+- Fuel-cell stack visualization.
+
+**Core engineering concepts**
+
+- Electrochemical potential.
+- Nernst equation.
+- Faraday's law.
+- Hydrogen consumption.
+- Electrical efficiency.
+- Thermal energy balance.
+- Stack-level voltage and current.
+
+**Standards and technical references**
+
+- ISO 14687 — Hydrogen fuel quality specifications.
+- SAE J2601 — Hydrogen vehicle fueling protocols, where applicable to the relevant fueling interface.
+
+The appropriate standards for a stationary fuel-cell installation must be selected according to its equipment, application, jurisdiction, and safety requirements. SAE J2601 should not be interpreted as a general PEM stack certification standard.
+
+**Proposed deployment environments**
+
+- Hydrogen-powered stationary microgrids.
+- Data-center backup-power research.
+- Renewable hydrogen energy hubs.
+- Industrial distributed-power systems.
+- Telecom backup-power applications.
+- Selected heavy-transport power applications.
+
+### Module 03 — Grid-KineticGuard 3D
+
+#### Flywheel UPS & Reliability Validation Laboratory
+
+**Focus:** High-speed kinetic energy storage, power conversion, and critical-load ride-through.
+
+Grid-KineticGuard explores how rotational kinetic energy can be stored and converted into electrical power during grid disturbances.
+
+**Engineering areas**
+
+- Flywheel rotor dynamics.
+- Rotational energy storage.
+- Active Magnetic Bearings (AMBs).
+- Vacuum containment.
+- Electromagnetic power conversion.
+- DC-bus voltage dynamics.
+- Thermal and windage losses.
+- Transient load response.
+- Weibull reliability analysis.
+
+**Core engineering concepts**
+
+- Rotational inertia.
+- Angular velocity.
+- Kinetic energy.
+- Centrifugal stress.
+- Magnetic-bearing control.
+- DC-bus droop.
+- Energy losses.
+- Reliability and component lifetime.
+
+**Standards and technical references**
+
+- ISO 1940-1 — Rotor balancing quality requirements.
+- IEC 62040 series — Uninterruptible Power Systems (UPS) requirements.
+
+The applicable balancing grade and UPS requirements must be determined from the actual machine design and intended installation.
+
+**Proposed deployment environments**
+
+- AI data-center power rooms.
+- Semiconductor manufacturing facilities.
+- Critical industrial installations.
+- Hospital critical-power infrastructure.
+- Grid-support and frequency-stabilization research facilities.
+
+---
+
+## 4. Engineering Simulation Architecture
+
+The platform combines interactive visualization with engineering calculations.
+
+### Grid-KineticGuard Simulation Engine
+
+**Source file:** `GridKineticEngine.ts`
+
+The flywheel simulation engine is organized into five principal components.
+
+#### 4.1 KineticFlywheelPlant
+
+Responsibilities:
+
+- Rotational energy modeling.
+- Load-step response.
+- DC-bus dynamics.
+- Converter-efficiency assumptions.
+- Ride-through energy calculations.
+- Fourth-order Runge–Kutta (RK4) numerical integration.
+
+#### 4.2 ThermalWindageSolver
+
+Responsibilities:
+
+- Vacuum windage estimation.
+- Electrical copper losses.
+- Rotor eddy-current losses.
+- Temperature-dependent resistance.
+- Rotor thermal dynamics.
+- Housing thermal response.
+
+#### 4.3 ActiveMagneticBearingPID
+
+Responsibilities:
+
+- Active magnetic-bearing control.
+- PID feedback calculations.
+- Rotor displacement monitoring.
+- Magnetic force estimation.
+- Current limiting.
+- Touchdown protection modeling.
+
+#### 4.4 MonteCarloReliabilityEngine
+
+Responsibilities:
+
+- Weibull lifetime sampling.
+- Component reliability estimates.
+- First-failure analysis.
+- System survival estimation.
+- B10 life calculations.
+- Reliability bottleneck identification.
+
+#### 4.5 Integrated Demonstration Engine
+
+The integrated demonstration provides example workflows for exploring the individual simulation components.
+
+It is intended as a starting point for further development, model verification, and integration with measured engineering data.
+
+### Example Flywheel Model Configuration
+
+The current illustrative model uses the following parameters:
+
+| Parameter               | Example value |
+| ----------------------- | ------------- |
+| Rotor mass              | 350 kg        |
+| Rotor radius            | 0.30 m        |
+| Rotor length            | 0.16 m        |
+| Rated rotational speed  | 10,000 RPM    |
+| Minimum operating speed | 5,000 RPM     |
+| Rated electrical output | 500 kW        |
+| DC-bus voltage          | 750 V         |
+| Converter efficiency    | 97%           |
+| DC-bus capacitance      | 0.02 F        |
+
+These values are simulation assumptions, not verified commercial product specifications.
+
+---
+
+## 5. Educational Engineering Framework
+
+Every module is intended to support five levels of technical learning.
+
+### Level 1 — Student-Friendly Explanation
+
+**Target audience:** Approximately eighth-grade level.
+
+Explains the technology using everyday examples and simple analogies.
+
+Examples:
+
+- Cooling: A computer chip needs a cooling system just as a person needs to release body heat.
+- Hydrogen: A fuel cell works like an electricity-producing chemical engine.
+- Flywheel: A spinning wheel stores energy in its motion.
+
+### Level 2 — Engineering Architecture
+
+Explains:
+
+- System components.
+- Materials and construction.
+- Operating principles.
+- Subsystem interactions.
+- Relevant standards and technical references.
+- Industrial applications.
+
+### Level 3 — Mathematical Foundations
+
+Presents:
+
+- Core engineering equations.
+- Variable definitions.
+- SI units.
+- Model assumptions.
+- Calculation examples.
+- Interpretation of results.
+
+### Level 4 — Exploded-to-Assembly Engineering Guide
+
+Provides:
+
+- Component identification.
+- Exploded-view diagrams.
+- Assembly sequence.
+- Component relationships.
+- Maintenance considerations.
+- Conceptual engineering drawings.
+
+Assembly instructions are educational design references, not approved manufacturing procedures.
+
+### Level 5 — Industrial Deployment
+
+Explores:
+
+- Application environments.
+- Infrastructure integration.
+- Power and cooling interfaces.
+- Installation considerations.
+- Monitoring and maintenance.
+- Validation requirements.
+
+Deployment examples identify potential application environments; they do not claim that TwinGuard systems have already been installed at those facilities.
+
+---
+
+## 6. Core Mathematical Foundations
+
+The platform uses established engineering relationships as the foundation for its educational and exploratory calculations.
+
+### 6.1 Cooling — Fan Affinity Laws
+
+For a geometrically unchanged fan operating under comparable conditions:
+
+[\
+Q_2=Q_1\left(\frac{N_2}{N_1}\right)\
+]
+
+[\
+\Delta P_2=\Delta P_1\left(\frac{N_2}{N_1}\right)^2\
+]
+
+[\
+P_2=P_1\left(\frac{N_2}{N_1}\right)^3\
+]
+
+Where:
+
+- (Q) = volumetric airflow.
+- (\Delta P) = pressure rise.
+- (P) = fan shaft power.
+- (N) = rotational speed.
+
+**Thermal estimation**
+
+[\
+T\_{\text{junction}}\
+\approx T\_{\text{inlet}}+P\_{\text{thermal}}R\_{\text{th}}\
+]
+
+Where:
+
+- (T\_{\text{junction}}) = estimated chip junction temperature.
+- (T\_{\text{inlet}}) = inlet air or coolant temperature, as appropriate to the defined thermal boundary.
+- (P\_{\text{thermal}}) = heat load in watts.
+- (R\_{\text{th}}) = thermal resistance in °C/W.
+
+The thermal equation is a simplified steady-state model. A real cooling design requires an appropriate thermal network and measured operating conditions.
+
+### 6.2 Hydrogen — PEM Fuel-Cell Fundamentals
+
+**Nernst voltage relationship**
+
+[\
+E\_{\text{cell}}=\
+E^0-\frac{RT}{2F}\
+\ln\left(\
+\frac{p\_{\mathrm{H_2O}}}\
+{p\_{\mathrm{H_2}}p\_{\mathrm{O_2}}^{0.5}}\
+\right)\
+]
+
+Where:
+
+- (E\_{\text{cell}}) = reversible cell voltage.
+- (E^0) = reference reversible potential under the defined conditions.
+- (R) = universal gas constant.
+- (T) = absolute temperature in kelvin.
+- (F) = Faraday constant.
+- (p) = relevant gas partial pressure.
+
+The exact expression depends on the reaction convention, water phase, and reference conditions used by the model.
+
+**Hydrogen consumption**
+
+For a series stack with (N\_{\text{cells}}) cells:
+
+[\
+\dot n\_{\mathrm{H_2}}=\
+\frac{N\_{\text{cells}}I}{2F}\
+]
+
+Where:
+
+- (\dot n\_{\mathrm{H_2}}) = theoretical hydrogen consumption in mol/s.
+- (I) = stack current in amperes.
+- (N\_{\text{cells}}) = number of series cells.
+- (F) = Faraday constant.
+
+Actual hydrogen supply must account for utilization, purge, crossover, and operating losses.
+
+### 6.3 Flywheel — Rotational Energy
+
+[\
+E\_{\text{kinetic}}=\frac{1}{2}I\omega^2\
+]
+
+For an ideal solid cylindrical rotor:
+
+[\
+I=\frac{1}{2}mr^2\
+]
+
+Angular velocity:
+
+[\
+\omega=\frac{2\pi N}{60}\
+]
+
+Where:
+
+- (E\_{\text{kinetic}}) = stored rotational energy in joules.
+- (I) = mass moment of inertia in kg·m².
+- (m) = rotor mass in kg.
+- (r) = rotor radius in metres.
+- (N) = rotational speed in RPM.
+
+The inertia equation is geometry-dependent. A real rotor may require a more detailed mass-distribution model.
+
+**Simplified centrifugal stress relationship**
+
+[\
+\sigma\_{\text{hoop}}\approx\rho\omega^2r^2\
+]
+
+Where:
+
+- (\sigma\_{\text{hoop}}) = approximate characteristic hoop stress.
+- (\rho) = material density.
+- (\omega) = angular velocity.
+- (r) = rotor radius.
+
+This is an order-of-magnitude relationship for an idealized geometry, not a substitute for rotor stress analysis, finite-element analysis, fracture assessment, or overspeed testing.
+
+### 6.4 Magnetic-Bearing Control
+
+A simplified linearized magnetic force relationship is:
+
+[\
+F\_{\text{em}}=k_i i_c+k_xx\
+]
+
+PID control:
+
+[\
+i_c(t)=K_pe(t)+K_i\int e(t),dt+\
+K_d\frac{de(t)}{dt}\
+]
+
+Where:
+
+- (F\_{\text{em}}) = electromagnetic force.
+- (k_i) = current-force coefficient.
+- (k_x) = displacement-force coefficient.
+- (i_c) = control current.
+- (x) = rotor displacement.
+- (K_p,K_i,K_d) = PID gains.
+- (e(t)) = control error.
+
+Actual magnetic-bearing design requires nonlinear magnetic modeling, sensor and actuator dynamics, rotor modal analysis, controller stability assessment, and independent touchdown protection.
+
+---
+
+## 7. Exploded Assembly & Engineering Documentation
+
+TwinGuard 3D is designed to present each machine as a collection of identifiable engineering components.
+
+### OCP-TwinGuard Assembly Concepts
+
+1. Fan hub and bearing assembly.
+2. Motor stator and rotor arrangement.
+3. Fan housing and mounting interface.
+4. Copper cold plate and coolant channels.
+5. Sealing interface and mounting hardware.
+6. Integrated cooling assembly.
+
+### Gemini-HydroGuard Assembly Concepts
+
+1. Fuel-cell end plates.
+2. Electrical insulation and current collectors.
+3. Anode bipolar plate.
+4. Gas diffusion layer.
+5. Membrane Electrode Assembly.
+6. Cathode bipolar plate.
+7. Stack compression and sealing arrangement.
+
+### Grid-KineticGuard Assembly Concepts
+
+1. Lower containment housing.
+2. Lower magnetic-bearing assembly.
+3. Touchdown bearing arrangement.
+4. Flywheel rotor and motor-generator assembly.
+5. Upper magnetic-bearing assembly.
+6. Vacuum sealing and containment lid.
+7. Power converter and control interfaces.
+
+**Important:** These are conceptual assembly sequences. Actual assembly requires engineering drawings, verified material specifications, tolerances, approved joining methods, safety procedures, and qualified personnel.
+
+---
+
+## 8. Technology Stack
+
+The platform is designed around browser-native technologies.
+
+| Technology                  | Purpose                           |
+| --------------------------- | --------------------------------- |
+| HTML5                       | Application structure             |
+| CSS / Tailwind CSS          | Interface styling                 |
+| JavaScript                  | Browser interaction               |
+| TypeScript                  | Engineering simulation logic      |
+| Chart.js                    | Data visualization                |
+| SVG                         | Technical diagrams                |
+| Procedural 3D visualization | Interactive component exploration |
+| GitHub Pages                | Static website hosting            |
+
+### Design Principles
+
+- Client-side execution.
+- No mandatory cloud simulation dependency.
+- Transparent engineering assumptions.
+- Modular software architecture.
+- Reproducible calculation workflows.
+- Interactive technical education.
+- Accessible engineering communication.
+
+A self-contained browser application can run without a backend, provided all required assets and dependencies are included or locally available. External libraries, if loaded from a CDN, remain external dependencies.
+
+---
+
+## 9. Repository Structure
+
+Proposed repository organization:
+
+```
+TwinGuard-3D/
+│
+├── index.html
+│
+├── cooling.html
+├── hydrogen.html
+├── flywheel.html
+│
+├── GridKineticEngine.ts
+│
+├── assets/
+│   ├── diagrams/
+│   ├── images/
+│   ├── icons/
+│   └── models/
+│
+├── docs/
+│   ├── engineering-guides/
+│   ├── mathematical-models/
+│   ├── assembly-blueprints/
+│   └── validation/
+│
+├── tests/
+│   ├── cooling/
+│   ├── hydrogen/
+│   └── flywheel/
+│
+└── README.md
+```
+
+The structure is a proposed organization. Files should only be listed as implemented once they exist in the repository.
+
+---
+
+## 10. Engineering Validation & Limitations
+
+TwinGuard 3D is an educational and exploratory engineering platform under development.
+
+Its mathematical models and default parameters are not, by themselves, evidence of equipment performance or industrial readiness.
+
+Before any real-world deployment, each system requires appropriate verification and validation.
+
+### Required Validation Activities
+
+**Cooling system**
+
+- Fan performance testing.
+- Airflow and static-pressure measurement.
+- Coolant-flow testing.
+- Pressure-drop characterization.
+- Thermal resistance measurement.
+- Leak and pressure testing.
+
+**Hydrogen system**
+
+- Hydrogen purity verification.
+- Gas-leak testing.
+- Stack polarization testing.
+- Hydrogen utilization measurement.
+- Thermal characterization.
+- Electrical and control-system validation.
+- Applicable hydrogen safety assessment.
+
+**Flywheel system**
+
+- Rotor stress and overspeed analysis.
+- Rotor dynamic and balancing verification.
+- Magnetic-bearing stability testing.
+- Vacuum-system characterization.
+- Containment and failure-mode assessment.
+- Converter and protection testing.
+- UPS ride-through testing.
+- Reliability model calibration against field or test data.
+
+### Important Safety Statement
+
+The platform must not be used as the sole basis for:
+
+- Equipment qualification.
+- Safety certification.
+- Procurement decisions.
+- Manufacturing release.
+- Pressure-system approval.
+- Hydrogen-system commissioning.
+- High-speed rotor operation.
+- Commercial deployment.
+
+Independent engineering review, measured test data, qualified hardware, applicable codes, and formal verification and validation are necessary.
+
+---
+
+## 11. Development Roadmap
+
+TwinGuard 3D is intended to progress from a visual engineering concept toward a more comprehensive and verifiable digital-twin platform.
+
+### Phase 1 — Unified Engineering Portfolio
+
+- Integrate all three modules.
+- Establish a unified navigation system.
+- Provide consistent visual presentation.
+- Include student and engineer learning levels.
+- Document core equations and assumptions.
+
+### Phase 2 — Interactive Simulation
+
+- Improve cooling calculations.
+- Develop PEM fuel-cell performance models.
+- Refine flywheel transient simulation.
+- Add interactive parameter controls.
+- Improve simulation result visualization.
+
+### Phase 3 — Engineering Validation
+
+- Develop unit tests.
+- Compare models against analytical reference cases.
+- Introduce test-data import.
+- Document uncertainty and numerical limitations.
+- Establish independent review procedures.
+
+### Phase 4 — Digital-Twin Expansion
+
+- Develop more detailed component models.
+- Add time-series simulation.
+- Integrate optional sensor-data interfaces.
+- Develop system-level performance dashboards.
+- Explore hardware-in-the-loop validation.
+
+### Phase 5 — Industrial Research & Collaboration
+
+- Engage engineering institutions.
+- Explore research partnerships.
+- Conduct controlled laboratory testing.
+- Develop prototype documentation.
+- Evaluate potential industrial pilot applications.
+
+---
+
+## 12. Strategic Relevance
+
+### SelectUSA
+
+TwinGuard 3D presents a multidisciplinary engineering concept relevant to several areas of infrastructure innovation:
+
+- AI data-center infrastructure.
+- Advanced thermal management.
+- Hydrogen energy systems.
+- Critical power infrastructure.
+- Energy storage.
+- Engineering software and digital twins.
+
+For investment discussions, the platform can serve as a technical demonstration and a foundation for exploring research, commercialization, and potential U.S. industry partnerships.
+
+It should not be interpreted as evidence of U.S. manufacturing operations, customer contracts, certification, or commercial deployment unless such evidence is independently documented.
+
+### RVO and European Innovation Context
+
+The platform also relates to broader innovation themes:
+
+- Energy efficiency.
+- Hydrogen technologies.
+- Digital engineering.
+- Sustainable infrastructure.
+- Advanced energy storage.
+- Technical education and open innovation.
+
+Its potential relevance depends on the eligibility requirements and objectives of the specific RVO programme being considered.
+
+### Research and Education
+
+TwinGuard 3D aims to make multidisciplinary engineering concepts accessible to:
+
+- Universities.
+- Technical institutions.
+- Engineering laboratories.
+- Student research groups.
+- Independent developers.
+- Open-source engineering communities.
+
+---
+
+## 13. Getting Started
+
+### Run Locally
+
+1. Clone or download the repository.
+2. Open the project directory.
+3. Check that all referenced assets and dependencies are available.
+4. Open `index.html` in a modern browser, or serve the directory using a local static web server.
+5. Navigate through the three engineering modules.
+
+If the project uses local TypeScript modules or browser features that restrict direct `file://` access, use a local development server.
+
+### Deploy Using GitHub Pages
+
+1. Push the repository to GitHub.
+2. Open the repository's **Settings**.
+3. Navigate to **Pages**.
+4. Select the appropriate deployment branch and folder.
+5. Save the configuration.
+6. Wait for GitHub Pages to publish the site.
+7. Test the deployed application and verify that all assets load correctly.
+
+---
+
+## 14. Project Status
+
+**TwinGuard 3D is a research-oriented engineering visualization and simulation project.**
+
+Its current scope is to establish a unified platform for engineering education, conceptual modeling, and early-stage technical exploration.
+
+The long-term objective is to build a progressively validated engineering environment supported by:
+
+- Transparent mathematical models.
+- Reproducible simulations.
+- Engineering documentation.
+- Laboratory measurements.
+- Independent technical review.
+- Potential research and industrial collaboration.
+
+Actual implementation status, test results, prototype readiness, and validation evidence should be documented as they become available.
+
+---
+
+## 15. Acknowledgment & Collaboration
+
+TwinGuard 3D welcomes constructive engagement from:
+
+- Engineering researchers.
+- Mechanical and electrical engineers.
+- Data-center infrastructure specialists.
+- Hydrogen technology developers.
+- Energy-storage researchers.
+- Software and digital-twin developers.
+- Academic institutions.
+- Open-source contributors.
+
+The project is intended to encourage technical discussion, interdisciplinary collaboration, and transparent engineering development.
+
+---
+
+## 16. License
+
+**License: To be selected and added.**
+
+Before describing this repository as open-source, select and include an appropriate license file, such as MIT, Apache-2.0, or another license suited to the project's software and documentation.
+
+Third-party libraries, CAD assets, models, diagrams, and other materials may have separate licensing requirements.
+
+---
+
+# TwinGuard 3D
+
+### Cooling Intelligence. Hydrogen Innovation. Kinetic Energy Resilience.
+
+**One unified engineering platform. Three industrial technology domains. A shared mission: making complex engineering understandable, explorable, and progressively verifiable.**
+
+*Built for engineering education, research exploration, and future industrial collaboration.*
+
+## **Important recommendations before publishing**
+
+There are five things I would address before presenting the repository to external reviewers:
+
+1. **Add evidence, not just claims.** Include screenshots, simulation outputs, test cases, and a short demonstration video.
+2. **Resolve the flywheel speed discrepancy.** Your `GridKineticEngine.ts` model uses 10,000 RPM rated speed and 5,000 RPM minimum speed. Keep those figures consistent across the website, README, and diagrams.
+3. **Avoid unsupported installation claims.** The deployment environments in your material are proposed applications, not confirmed installation locations.
+4. **Add a real license.** Calling a project open-source requires an actual license, not just a statement in the README.
+5. **Separate simulation from validation.** A mathematical model is not automatically a validated digital twin. Document test data and verification evidence as they become available.
+
+**My strongest recommendation:** Make the README the front door to the project, and make `index.html` the interactive engineering demonstration. Together, they can communicate both the technical ambition and the current maturity of TwinGuard 3D.

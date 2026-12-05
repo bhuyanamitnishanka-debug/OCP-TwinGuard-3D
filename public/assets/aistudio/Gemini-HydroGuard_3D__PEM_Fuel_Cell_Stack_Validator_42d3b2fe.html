@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gemini-HydroGuard 3D: PEM Hydrogen Fuel Cell &amp; Power Stack Validator</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root { color-scheme:dark; --bg:#06121b; --line:#1f7a8c; --ink:#d6f3fa; --dim:#6fa3b3; --h2:#22d3ee; --air:#ffb020; --cool:#3b82f6; box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+  html,body { height:100%; margin:0; }
+  body { background-color:var(--bg); color:var(--ink); font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif; overflow:hidden;
+    background-image:linear-gradient(rgba(34,170,200,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(34,170,200,.17) 1px,transparent 1px),
+      linear-gradient(rgba(34,170,200,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(34,170,200,.06) 1px,transparent 1px);
+    background-size:120px 120px,120px 120px,24px 24px,24px 24px; }
+  body::before { content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); background:var(--bg); z-index:10; }
+  #stage { position:absolute; inset:0; }
+  #stage canvas { display:block; width:100%; height:100%; touch-action:none; }
+  #lines { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  #lines path { fill:none; stroke:#e9fbff; stroke-width:1; opacity:.7; }
+  #lines circle { fill:var(--bg); stroke:#e9fbff; stroke-width:1.5; }
+  .lab { position:absolute; left:0; top:0; border-left:2px solid var(--c,#e9fbff); padding:2px 8px; background:rgba(6,18,27,.78); pointer-events:none; line-height:1.15; will-change:transform; }
+  .lab b { display:block; font-size:13px; font-weight:600; color:#fff; }
+  .lab span { display:block; font-size:11px; color:var(--dim); margin-top:1px; }
+  .panel { background:rgba(6,18,27,.85); border:1px solid var(--line); }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:4px; background:var(--line); border-radius:2px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:20px; height:20px; background:var(--h2); border:2px solid #fff; border-radius:50%; cursor:pointer; }
+  input[type=range]::-moz-range-thumb { width:18px; height:18px; background:var(--h2); border:2px solid #fff; border-radius:50%; cursor:pointer; }
+  .sw { position:relative; display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; color:var(--ink); }
+  .sw input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+  .sw i { width:34px; height:18px; border:1px solid var(--line); border-radius:9px; background:#0b2230; position:relative; transition:background .15s; }
+  .sw i::after { content:""; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:var(--dim); transition:transform .15s, background .15s; }
+  .sw input:checked + i { background:#0e4d5c; }
+  .sw input:checked + i::after { transform:translateX(16px); background:var(--h2); }
+  .sw input:focus-visible + i, input[type=range]:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  @media (max-width:720px){ .lab span{display:none} }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<svg id="lines"></svg>
+<div id="labels"></div>
+
+<header class="absolute left-0 right-0 top-0 z-20 flex flex-wrap items-start justify-between gap-3 px-4" style="padding-top:calc(env(safe-area-inset-top,0px) + 12px)">
+  <div>
+    <h1 class="text-xl font-semibold leading-tight text-white sm:text-2xl">Gemini-HydroGuard 3D</h1>
+    <p class="text-sm" style="color:var(--dim)">PEM Hydrogen Fuel Cell &amp; Power Stack Validator</p>
+  </div>
+  <div class="panel flex gap-4 px-3 py-2 text-xs">
+    <span class="flex items-center gap-2"><i class="inline-block h-2.5 w-2.5 rounded-full" style="background:var(--h2)"></i>H₂ inlet / purge</span>
+    <span class="flex items-center gap-2"><i class="inline-block h-2.5 w-2.5 rounded-full" style="background:var(--air)"></i>O₂ / air</span>
+    <span class="flex items-center gap-2"><i class="inline-block h-2.5 w-2.5 rounded-full" style="background:var(--cool)"></i>Coolant</span>
+  </div>
+</header>
+
+<footer class="absolute bottom-0 left-0 right-0 z-20 px-4" style="padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)">
+  <div class="panel mx-auto max-w-3xl px-4 py-3">
+    <div class="mb-2 flex items-baseline justify-between gap-4">
+      <label for="ex" class="text-base font-semibold text-white">Exploded view</label>
+      <span id="read" class="text-xs" style="color:var(--dim)"></span>
+      <output id="exv" class="text-base font-semibold" style="color:var(--h2)">0%</output>
+    </div>
+    <input id="ex" type="range" min="0" max="100" value="0" step="1">
+    <div class="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+      <label class="sw"><input id="flow" type="checkbox" checked><i></i>Animate H₂/O₂ gas flow particles</label>
+      <label class="sw"><input id="auto" type="checkbox"><i></i>Auto-orbit</label>
+      <label class="sw"><input id="lbl" type="checkbox" checked><i></i>Show callout labels</label>
+    </div>
+  </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
+camera.position.set(9, 5.5, 13.5);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.minDistance = 5; controls.maxDistance = 45; controls.autoRotateSpeed = 1.2;
+
+(function () {                                   // procedural studio environment for PBR reflections
+  const e = new THREE.Scene();
+  e.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ color:0x24384a, side:THREE.BackSide })));
+  [[0,30,0,30,1,30,7],[40,10,0,1,20,30,4],[-40,5,10,1,15,25,3],[0,0,40,30,15,1,2.5],[0,-30,0,40,1,40,1.2]].forEach(a => {
+    const m = new THREE.MeshBasicMaterial(); m.color.setScalar(a[6]);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(a[3], a[4], a[5]), m); b.position.set(a[0], a[1], a[2]); e.add(b);
+  });
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(e).texture;
+})();
+scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(6, 10, 8); scene.add(sun);
+const grid = new THREE.GridHelper(60, 60, 0x22d3ee, 0x1f7a8c);
+grid.position.y = -3.2; grid.material.transparent = true; grid.material.opacity = 0.3; scene.add(grid);
+
+/* ---------- materials ---------- */
+const std = (c, m, r, x) => new THREE.MeshStandardMaterial(Object.assign({ color:c, metalness:m, roughness:r }, x || {}));
+const glow = (c, e) => std(c, .6, .3, { emissive:e });
+function weave() {
+  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d');
+  x.fillStyle = '#121214'; x.fillRect(0, 0, 32, 32);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#2b2c31' : '#1a1b1e'; x.fillRect(i * 8 + 1, j * 8 + 1, 6, 6); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(22, 16); return t;
+}
+const wv = weave();
+const MAT = {
+  steel:  std(0xaab0b8, 1, .38),
+  anod:   std(0x1d5aa6, .85, .32),
+  graph:  std(0x4a4e55, .55, .42),
+  ti:     std(0xa4aab0, 1, .3),
+  groove: std(0x090a0c, .2, .8),
+  viton:  std(0x1f3a2b, 0, .9),
+  epdm:   std(0x0a0a0a, 0, .95),
+  gdl:    std(0xffffff, .2, .85, { map:wv, bumpMap:wv, bumpScale:1.2 }),
+  pt:     std(0x3a3d46, 1, .25),
+  poly:   new THREE.MeshPhysicalMaterial({ color:0xcdeeff, metalness:0, roughness:.15, transparent:true, opacity:.42, depthWrite:false, side:THREE.DoubleSide }),
+  nut:    std(0xcfd3d8, 1, .3),
+  h2:     glow(0x22d3ee, 0x0a5566),
+  air:    glow(0xffb020, 0x6b3a00),
+  cool:   glow(0x3b82f6, 0x0b2a66)
+};
+const PORT_MAT = { h2:MAT.h2, air:MAT.air, cool:MAT.cool };
+
+/* ---------- geometry helpers (stack axis = Z) ---------- */
+const PORTS = [[-1.55, 1.0, 'h2'], [1.55, -1.0, 'h2'], [1.55, 1.0, 'air'], [-1.55, -1.0, 'cool']];
+const RODS = [[1.95, 1.55], [-1.95, 1.55], [1.95, -1.55], [-1.95, -1.55]];
+function rectP(P, w, d) { P.moveTo(-w/2,-d/2); P.lineTo(w/2,-d/2); P.lineTo(w/2,d/2); P.lineTo(-w/2,d/2); P.closePath(); return P; }
+function slab(w, d, t, o) {                      // o: {iw,id, ports, rods, bevel}
+  o = o || {}; const s = rectP(new THREE.Shape(), w, d);
+  if (o.iw) s.holes.push(rectP(new THREE.Path(), o.iw, o.id));
+  const holes = [].concat(o.ports ? PORTS.map(p => [p[0], p[1], .18]) : [], o.rods ? RODS.map(r => [r[0], r[1], .09]) : []);
+  holes.forEach(h => { const p = new THREE.Path(); p.absarc(h[0], h[1], h[2], 0, Math.PI * 2, true); s.holes.push(p); });
+  const b = o.bevel || 0, dep = t - 2 * b;
+  const g = new THREE.ExtrudeGeometry(s, { depth:dep, bevelEnabled:b > 0, bevelThickness:b, bevelSize:b, bevelSegments:2, curveSegments:32 });
+  g.translate(0, 0, -dep / 2); return g;
+}
+function ringZ(ro, ri, t) {
+  const s = new THREE.Shape(); s.absarc(0, 0, ro, 0, Math.PI * 2);
+  const p = new THREE.Path(); p.absarc(0, 0, ri, 0, Math.PI * 2, true); s.holes.push(p);
+  const g = new THREE.ExtrudeGeometry(s, { depth:t, bevelEnabled:false, curveSegments:32 }); g.translate(0, 0, -t / 2); return g;
+}
+function cylZ(rt, rb, h, seg) { const g = new THREE.CylinderGeometry(rt, rb, h, seg || 32); g.rotateX(Math.PI / 2); return g; }
+function add(g, geo, mat, x, y, z) { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); g.add(m); return m; }
+function portRings(g, t) { PORTS.forEach(p => add(g, ringZ(.25, .18, t + .006), PORT_MAT[p[2]], p[0], p[1], 0)); }
+
+/* serpentine flow field */
+function serp(horiz, W, H, n) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const f = i / (n - 1), a = i % 2 === 0;
+    if (horiz) { const y = -H/2 + f*H; pts.push(a ? [-W/2, y] : [W/2, y], a ? [W/2, y] : [-W/2, y]); }
+    else       { const x = -W/2 + f*W; pts.push(a ? [x, -H/2] : [x, H/2], a ? [x, H/2] : [x, -H/2]); }
+  }
+  return pts;
+}
+const FLOW = [];
+function field(g, pts, z, color) {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i-1], b = pts[i], len = Math.hypot(b[0]-a[0], b[1]-a[1]); cum.push(cum[i-1] + len);
+    const horiz = Math.abs(b[1]-a[1]) < 1e-6;
+    add(g, new THREE.BoxGeometry(horiz ? len + .055 : .055, horiz ? .055 : len + .055, .012), MAT.groove, (a[0]+b[0])/2, (a[1]+b[1])/2, z);
+  }
+  const N = 80, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+  const p = new THREE.Points(geo, new THREE.PointsMaterial({ color, size:.08, transparent:true, opacity:.95, depthWrite:false, blending:THREE.AdditiveBlending }));
+  p.frustumCulled = false; g.add(p);
+  FLOW.push({ p, pts, cum, L:cum[cum.length - 1], z:z + (z > 0 ? .02 : -.02), N, sp:(color === 0x22d3ee ? 3.2 : 2.6) });
+}
+const H2PATH = serp(true, 2.0, 1.5, 9), AIRPATH = serp(false, 2.0, 1.5, 11);
+
+/* ---------- stack definition ---------- */
+const SL = [.5, .22, .14, .08, .14, .22, .14, .08, .14, .22, .5];            // slot thicknesses, back → front
+const TOT = SL.reduce((a, b) => a + b, 0);
+const ZS = []; let acc = 0; SL.forEach(t => { ZS.push(acc + t/2 - TOT/2); acc += t; });
+const parts = [], NIDX = 8;                       // explode centre index
+const stack = new THREE.Group(); scene.add(stack);
+function part(i, name, spec, z, anchor, color, build) {
+  const g = new THREE.Group(); build(g); g.position.z = z;
+  g.userData = { i, z, name, spec, anchor, color }; stack.add(g); parts.push(g); return g;
+}
+function endPlate(g, mat, sign, ports) {
+  add(g, slab(4.6, 3.8, .5, { rods:true, ports, bevel:.03 }), mat);
+  add(g, new THREE.BoxGeometry(2.8, 2.2, .06), mat, 0, 0, sign * .27);
+  RODS.forEach(r => { add(g, cylZ(.2, .2, .03, 6 * 0 + 32), MAT.nut, r[0], r[1], sign * .265); add(g, cylZ(.14, .14, .14, 6), MAT.nut, r[0], r[1], sign * .35); });
+  if (ports) portRings(g, .5);
+}
+function bipolar(g, mat, t) {
+  add(g, slab(4.2, 3.4, t, { rods:true, ports:true, bevel:.012 }), mat);
+  portRings(g, t);
+  field(g, H2PATH, t/2 + .006, 0x22d3ee);
+  field(g, AIRPATH, -t/2 - .006, 0xffb020);
+}
+const gasket = (g, mat) => { add(g, slab(3.7, 3.0, .14, { iw:2.4, id:1.8, ports:true }), mat); portRings(g, .14); };
+const gdl = (g) => add(g, new THREE.BoxGeometry(2.2, 1.6, .13), MAT.gdl);
+function mea(g) {
+  add(g, new THREE.BoxGeometry(2.4, 1.8, .05), MAT.poly);
+  add(g, new THREE.BoxGeometry(2.2, 1.6, .012), MAT.pt, 0, 0, -.031);
+  add(g, new THREE.BoxGeometry(2.2, 1.6, .012), MAT.pt, 0, 0, .031);
+}
+const A1 = [2.1, 0, 0];
+part(0,  'Stainless steel end plate', '316L · tie-rod nuts · blind face', ZS[0], [2.3, 0, 0], '#cfd6dd', g => endPlate(g, MAT.steel, -1, false));
+part(1,  'Graphite bipolar plate', 'H₂ serpentine face · air face', ZS[1], A1, '#9aa3ad', g => bipolar(g, MAT.graph, .22));
+part(2,  'Viton sealing gasket (anode)', 'Frames the GDL · port seals', ZS[2], [1.85, 0, 0], '#4ade80', g => gasket(g, MAT.viton));
+part(3,  'Carbon-cloth GDL (anode)', 'Woven carbon · H₂ distribution', ZS[2], [1.1, 0, 0], '#e5e7eb', gdl);
+part(4,  'PEM membrane + Pt catalyst', 'Translucent polymer · Pt/C both sides', ZS[3], [1.2, 0, 0], '#7dd3fc', mea);
+part(5,  'Carbon-cloth GDL (cathode)', 'Air / O₂ distribution', ZS[4], [1.1, 0, 0], '#e5e7eb', gdl);
+part(6,  'EPDM sealing gasket (cathode)', 'Port seals · compression limit', ZS[4], [1.85, 0, 0], '#a3a3a3', g => gasket(g, MAT.epdm));
+part(7,  'Titanium bipolar plate', 'Coated Ti · serpentine channels', ZS[5], A1, '#d1d5db', g => bipolar(g, MAT.ti, .22));
+part(8,  'Gasket (anode, cell 2)', 'Viton', ZS[6], [1.85, 0, 0], '#4ade80', g => gasket(g, MAT.viton));
+part(9,  'GDL (anode, cell 2)', 'Carbon cloth', ZS[6], [1.1, 0, 0], '#e5e7eb', gdl);
+part(10, 'MEA (cell 2)', 'PEM + Pt catalyst', ZS[7], [1.2, 0, 0], '#7dd3fc', mea);
+part(11, 'GDL (cathode, cell 2)', 'Carbon cloth', ZS[8], [1.1, 0, 0], '#e5e7eb', gdl);
+part(12, 'Gasket (cathode, cell 2)', 'EPDM', ZS[8], [1.85, 0, 0], '#a3a3a3', g => gasket(g, MAT.epdm));
+part(13, 'Graphite bipolar plate (end)', 'Current collector', ZS[9], A1, '#9aa3ad', g => bipolar(g, MAT.graph, .22));
+part(14, 'Anodized aluminum end plate', 'Hard-anodized · H₂/air/coolant ports', ZS[10], [2.3, 0, 0], '#60a5fa', g => endPlate(g, MAT.anod, 1, true));
+const zEnd = ZS[10] + .25;
+function pipe(g, x, y, mat) {
+  add(g, cylZ(.13, .13, .7, 24), mat, x, y, 0);
+  add(g, cylZ(.23, .23, .08, 24), MAT.nut, x, y, -.3);
+  add(g, cylZ(.17, .17, .1, 24), mat, x, y, .3);
+}
+part(15, 'H₂ inlet / purge manifold', 'Cyan ports · 2 × G1/4', zEnd + .4, [-1.55, 1.0, 0], '#22d3ee', g => { pipe(g, -1.55, 1.0, MAT.h2); pipe(g, 1.55, -1.0, MAT.h2); });
+part(16, 'O₂ / air + coolant manifold', 'Amber air · blue coolant', zEnd + .4, [1.55, 1.0, 0], '#ffb020', g => { pipe(g, 1.55, 1.0, MAT.air); pipe(g, -1.55, -1.0, MAT.cool); });
+const L0 = TOT + .9;                              // tie rods: length stretches with the stack
+const rods = part(7.5, 'Tie-rod compression bolts', '4 × M10 · torque-controlled', 0, [1.95, 1.55, 0], '#f3f4f6', g => {
+  RODS.forEach(r => add(g, cylZ(.06, .06, L0, 16), MAT.nut, r[0], r[1], 0));
+});
+parts.forEach(p => p.userData.label = [0,1,2,3,4,5,7,14,15,16].includes(p.userData.i) || p === rods);
+
+/* ---------- callout labels ---------- */
+const labelsEl = $('labels'), linesEl = $('lines'), NS = 'http://www.w3.org/2000/svg';
+parts.filter(p => p.userData.label).forEach(p => {
+  const u = p.userData, el = document.createElement('div'); el.className = 'lab'; el.style.setProperty('--c', u.color);
+  el.innerHTML = '<b></b><span></span>'; el.firstChild.textContent = u.name; el.lastChild.textContent = u.spec; labelsEl.appendChild(el);
+  u.el = el; u.path = document.createElementNS(NS, 'path'); u.dot = document.createElementNS(NS, 'circle'); u.dot.setAttribute('r', 3.5);
+  linesEl.appendChild(u.path); linesEl.appendChild(u.dot);
+});
+function placeLabels() {
+  const on = $('lbl').checked; labelsEl.style.display = linesEl.style.display = on ? '' : 'none'; if (!on) return;
+  const w = stage.clientWidth, h = stage.clientHeight, narrow = w < 720, colX = w - (narrow ? 150 : 270);
+  const items = parts.filter(p => p.userData.el).map(p => {
+    const v = p.localToWorld(new THREE.Vector3(...p.userData.anchor)).project(camera);
+    return { u:p.userData, x:(v.x + 1) / 2 * w, y:(1 - v.y) / 2 * h };
+  }).sort((a, b) => a.y - b.y);
+  const top = 90, bot = h - 175, gap = (bot - top) / (items.length - 1);
+  items.forEach((it, i) => {
+    const ly = top + gap * i;
+    it.u.el.style.width = (narrow ? 140 : 250) + 'px';
+    it.u.el.style.transform = `translate(${colX}px,${ly - 14}px)`;
+    it.u.path.setAttribute('d', `M${it.x},${it.y}L${colX - 22},${ly}L${colX},${ly}`);
+    it.u.dot.setAttribute('cx', it.x); it.u.dot.setAttribute('cy', it.y);
+  });
+}
+
+/* ---------- UI ---------- */
+let amount = 0, target = 0;
+$('ex').addEventListener('input', e => { target = e.target.value / 100; $('exv').textContent = e.target.value + '%'; });
+$('auto').addEventListener('change', e => controls.autoRotate = e.target.checked);
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+
+/* ---------- loop ---------- */
+const SPREAD = .85, UNIT_MM = 20, front = parts.find(p => p.userData.i === 14), back = parts[0];
+let last = performance.now(), clock = 0;
+function tick(now) {
+  const dt = Math.min((now - last) / 1000, .05); last = now; clock += dt;
+  amount += (target - amount) * Math.min(1, dt * 7);
+  parts.forEach(p => { p.position.z = p.userData.z + (p.userData.i - NIDX) * SPREAD * amount; });
+  const span = front.position.z - back.position.z;
+  rods.scale.z = (span + .9) / L0;
+  $('read').textContent = `2 cells · ${parts.length - 3} layers · stack ${((span + .5) * UNIT_MM).toFixed(0)} mm`;
+
+  const show = $('flow').checked;
+  FLOW.forEach(f => {
+    f.p.visible = show; if (!show) return;
+    const a = f.p.geometry.attributes.position.array;
+    for (let i = 0; i < f.N; i++) {
+      const s = (i / f.N * f.L + clock * f.sp) % f.L; let j = 0; while (f.cum[j + 1] < s) j++;
+      const t = (s - f.cum[j]) / (f.cum[j + 1] - f.cum[j] || 1), p0 = f.pts[j], p1 = f.pts[j + 1];
+      a[i*3] = p0[0] + (p1[0] - p0[0]) * t; a[i*3+1] = p0[1] + (p1[1] - p0[1]) * t; a[i*3+2] = f.z;
+    }
+    f.p.geometry.attributes.position.needsUpdate = true;
+  });
+  controls.update(); stack.updateMatrixWorld(true); camera.updateMatrixWorld();
+  placeLabels(); renderer.render(scene, camera); requestAnimationFrame(tick);
+}
+resize(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

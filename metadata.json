@@ -1,0 +1,6 @@
+{
+  "name": "OCP-TwinGuard 3D",
+  "description": "Open-source 1U/2U server cooling, 1000W-class cold-plate, and kinetic flywheel 3D CAD & multi-agent thermal validation lab.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

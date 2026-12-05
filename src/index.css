@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --cad-bg: #071a33;
+  --cad-surface: #091f3d;
+  --cad-border: #244f7d;
+  --cad-ink: #d4e8ff;
+  --cad-dim: #83a8d4;
+  --cad-amber: #ffb547;
+  --cad-cyan: #38bdf8;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--cad-bg);
+  color: var(--cad-ink);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.cad-blueprint-bg {
+  background-color: var(--cad-bg);
+  background-image:
+    linear-gradient(rgba(60, 130, 220, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(60, 130, 220, 0.16) 1px, transparent 1px),
+    linear-gradient(rgba(60, 130, 220, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(60, 130, 220, 0.06) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+
+.font-display {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"].cad-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #234d7a;
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type="range"].cad-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cad-amber);
+  border: 2px solid #ffffff;
+  cursor: pointer;
+}
+
+input[type="range"].cad-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cad-amber);
+  border: 2px solid #ffffff;
+  cursor: pointer;
+}
+
+.cad-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.cad-scroll::-webkit-scrollbar-thumb {
+  background: #27537f;
+  border-radius: 4px;
+}
+
+.cad-scroll::-webkit-scrollbar-track {
+  background: #06162b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
